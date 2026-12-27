@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+# Data never belongs in git: firm files, indexes, models, downloaded judgments
+data/
+*.db
+*.db-*
+*.gguf
