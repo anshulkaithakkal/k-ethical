@@ -5,8 +5,10 @@ It only holds copies. Deleting the file loses nothing, because the firm's own fi
 
 import hashlib
 import json
+import os
 import sqlite3
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -17,18 +19,20 @@ from k_ethical.extract import Extraction, extract, split
 UNFILED = "Unfiled"
 Embedder = Callable[[Sequence[str]], np.ndarray]
 
+# AUTOINCREMENT matters: without it, the id of a removed matter is given to the next new one, and a
+# browser tab that is still open would show the wrong client's files.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS matters (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS matters (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS documents (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     matter_id INTEGER NOT NULL REFERENCES matters(id) ON DELETE CASCADE,
     path TEXT NOT NULL UNIQUE,
     digest TEXT NOT NULL,
     problems TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS passages (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
     matter_id INTEGER NOT NULL,
     locator TEXT NOT NULL,
@@ -101,14 +105,30 @@ class Store:
         row = self.db.execute("SELECT value FROM meta WHERE key = 'root'").fetchone()
         return Path(row[0]) if row else None
 
-    def passages(self, ids: Sequence[int]) -> list[Passage]:
-        """The passages with these ids, in the order given."""
+    @contextmanager
+    def one_moment(self) -> Iterator[None]:
+        """Let several reads see the same state, even if the folder is being indexed meanwhile."""
+        if self.db.in_transaction:
+            yield
+            return
+        self.db.execute("BEGIN")
+        try:
+            yield
+        finally:
+            self.db.rollback()  # nothing was written
+
+    def passages(self, ids: Sequence[int], matters: Sequence[int] | None = None) -> list[Passage]:
+        """The passages with these ids, in the order given. `matters` is checked again here."""
         marks = ",".join("?" * len(ids))
+        condition, values = "", list(ids)
+        if matters is not None:
+            condition = f" AND p.matter_id IN ({','.join('?' * len(matters))})"
+            values += matters
         rows = self.db.execute(
             "SELECT p.id, m.name, d.path, p.locator, p.text FROM passages p"
             " JOIN documents d ON d.id = p.document_id JOIN matters m ON m.id = p.matter_id"
-            f" WHERE p.id IN ({marks})",
-            list(ids),
+            f" WHERE p.id IN ({marks}){condition}",
+            values,
         )
         found = {row[0]: Passage(*row) for row in rows}
         return [found[i] for i in ids if i in found]
@@ -149,21 +169,21 @@ class Store:
                 self.db.execute("DELETE FROM documents")
             self.db.execute("INSERT OR REPLACE INTO meta VALUES ('root', ?)", (str(root),))
             known = dict(self.db.execute("SELECT path, digest FROM documents"))
-            for file in _files(root):
+            for file, problem in _files(root):
                 path = file.relative_to(root)
                 name = path.as_posix()
-                try:
-                    digest = hashlib.sha256(file.read_bytes()).hexdigest()
-                except OSError as error:
-                    # Not in the index any more, so say so instead of keeping an old copy.
-                    content = Extraction(problems=[f"could not be opened ({error.strerror})"])
-                    digest = ""
-                else:
-                    if known.pop(name, None) == digest:
-                        report.unchanged += 1
-                        continue
-                    content = extract(file)
-                known.pop(name, None)
+                if problem is None:
+                    try:
+                        digest = hashlib.sha256(file.read_bytes()).hexdigest()
+                    except OSError as error:
+                        problem = f"could not be opened ({error.strerror})"
+                if problem is not None:
+                    # Any old copy leaves the index, and the gap is listed instead.
+                    digest = f"problem: {problem}"
+                if known.pop(name, None) == digest:
+                    report.unchanged += 1
+                    continue
+                content = Extraction(problems=[problem]) if problem else extract(file)
                 self.add_document(
                     path.parts[0] if len(path.parts) > 1 else UNFILED, name, digest, content
                 )
@@ -193,11 +213,72 @@ class Store:
                 )
 
 
-def _files(root: Path) -> Iterable[Path]:
-    """Files under root. Skips hidden and temporary files, and links that lead out of the folder."""
-    for file in sorted(root.rglob("*")):
-        parts = file.relative_to(root).parts
-        if any(part.startswith((".", "~$")) for part in parts) or file.name == "Thumbs.db":
-            continue
-        if file.is_file() and file.resolve().is_relative_to(root):
-            yield file
+_CLUTTER = frozenset({".ds_store", "thumbs.db", "desktop.ini"})
+
+
+def _files(root: Path) -> Iterator[tuple[Path, str | None]]:
+    """Everything under root, each with the reason if it will not be read.
+
+    Only system clutter and Word's lock files are left out without a word.
+    """
+    failed: list[tuple[Path, str | None]] = []
+
+    def could_not_list(error: OSError) -> None:
+        failed.append((Path(error.filename), "this folder could not be opened"))
+
+    for folder, subfolders, files in os.walk(root, onerror=could_not_list):
+        here = Path(folder)
+        for name in sorted(subfolders):
+            if problem := _reason_to_skip(here / name, root):
+                subfolders.remove(name)
+                yield here / name, f"this folder was not read: {problem}"
+        subfolders.sort()
+        for name in sorted(files):
+            if name.lower() in _CLUTTER or name.startswith(("~$", "._")):
+                continue
+            file = here / name
+            problem = _reason_to_skip(file, root)
+            if problem is None and not file.is_file():
+                problem = "it could not be opened"
+            yield file, f"was not read: {problem}" if problem else None
+    yield from failed
+
+
+def _reason_to_skip(path: Path, root: Path) -> str | None:
+    if path.name.startswith("."):
+        return "it is hidden"
+    try:
+        if not path.resolve().is_relative_to(root):
+            return "it is a link to a place outside the firm's folder"
+    except (OSError, RuntimeError):
+        return "it could not be opened"
+    return None
+
+
+_CLOUD_FOLDERS = {
+    "onedrive": "OneDrive",
+    "googledrive": "Google Drive",
+    "google drive": "Google Drive",
+    "my drive": "Google Drive",
+    "dropbox": "Dropbox",
+    "mobile documents": "iCloud",
+}
+
+
+def cloud_service(folder: Path, user: Path | None = None) -> str | None:
+    """The cloud service that seems to copy this folder off the machine, or None if none was seen.
+
+    It knows the usual services by their folder names, so None is no proof that a folder stays here.
+    """
+    user = (user or Path.home()).resolve()
+    folder = folder.resolve()
+    for part in folder.parts:
+        for name, service in _CLOUD_FOLDERS.items():
+            if part.lower().startswith(name):
+                return service
+    # macOS can sync Desktop and Documents while they keep their usual place.
+    icloud = user / "Library" / "Mobile Documents" / "com~apple~CloudDocs"
+    for name in ("Documents", "Desktop"):
+        if folder.is_relative_to(user / name) and os.path.lexists(icloud / name):
+            return "iCloud"
+    return None

@@ -11,11 +11,13 @@ import zlib
 from bisect import bisect_right
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 
 import pypdf
 
 from k_ethical.extract import Extraction, Section, _clean
+from k_ethical.names import name_words
 from k_ethical.store import Store
 
 _SCHEMA = """
@@ -36,6 +38,9 @@ CREATE VIRTUAL TABLE IF NOT EXISTS case_names USING fts5(names);
 """
 _COLUMNS = "id, path, petitioner, respondent, neutral, scr, decided"
 _JUDGMENT = re.compile(r"(?m)^\s*Judgment\s*/\s*Order of the Supreme Court\s*$")
+_AFTER_JUDGMENT = re.compile(
+    r"^\s*(?:Result of the Case\s*:|\W?\s*Headnotes prepared by\s*:)", re.I | re.M
+)
 _PAGE_HEADER = re.compile(
     r"^\s*(\d+\s+)?\[\d{4}\]\s*(Supp\.?\s*)?\d*\s*S\.?C\.?R\.?\s*\d*\s*$", re.I
 )
@@ -60,7 +65,7 @@ class Case:
         return " : ".join(c for c in (self.neutral, self.scr) if c)
 
 
-@dataclass(frozen=True)
+@dataclass
 class Judgment:
     """The text of one judgment. Before `start` is the editors' headnote, not the court's words."""
 
@@ -68,9 +73,15 @@ class Judgment:
     first_page: int
     start: int | None
 
-    @property
+    @cached_property
     def text(self) -> str:
         return "\n".join(self.pages)
+
+    @cached_property
+    def end(self) -> int:
+        """Where the court's words end. The editors add the result and their names below them."""
+        match = _AFTER_JUDGMENT.search(self.text, self.start or 0)
+        return match.start() if match else len(self.text)
 
     def page_at(self, position: int) -> int:
         """The S.C.R. page number at a position in `text`."""
@@ -106,14 +117,19 @@ class Cases:
     def by_path(self, path: str) -> Case | None:
         return next(iter(self._find("path = ?", path)), None)
 
-    def by_words(self, words: Iterable[str]) -> list[Case]:
-        """Cases whose party names contain all these words."""
-        match = " AND ".join(f'"{w}"' for w in words if w.isalnum())
+    def by_words(self, words: Iterable[str], years: tuple[int, int] | None = None) -> list[Case]:
+        """Cases whose party names contain all these `name_words`, decided in these years."""
+        match = " AND ".join(f'"{w}"' for w in words)
         if not match:
             return []
-        return self._find(
-            "id IN (SELECT rowid FROM case_names WHERE case_names MATCH ? LIMIT 200)", match
+        first, last = years or (0, 9999)
+        rows = self.db.execute(
+            f"SELECT {_COLUMNS} FROM cases WHERE id IN"
+            " (SELECT rowid FROM case_names WHERE case_names MATCH ?)"
+            " AND substr(decided, 1, 4) BETWEEN ? AND ? ORDER BY id",
+            (match, f"{first:04}", f"{last:04}"),
         )
+        return [Case(*row) for row in rows]
 
     def judgment(self, case: Case) -> Judgment | None:
         pages, start = self.db.execute(
@@ -165,7 +181,10 @@ class Cases:
                     added += 1
                     self.db.execute(
                         "INSERT INTO case_names(rowid, names) VALUES (?, ?)",
-                        (cursor.lastrowid, f"{petitioner} {respondent}"),
+                        (
+                            cursor.lastrowid,
+                            " ".join(name_words(petitioner) + name_words(respondent)),
+                        ),
                     )
         return added
 

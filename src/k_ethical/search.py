@@ -36,15 +36,17 @@ def search(
     if matters is not None and not matters:
         return []
     phrases = [p for p in re.findall(r'["\u201c]([^"\u201c\u201d]+)["\u201d]', query) if _words(p)]
-    rankings = [_by_words(store, query, phrases, matters)]
-    if embed and not phrases:
-        rankings.append(_by_meaning(store, embed(query), matters))
-    scores: dict[int, float] = {}
-    for ranking in rankings:
-        for rank, passage_id in enumerate(ranking):
-            scores[passage_id] = scores.get(passage_id, 0.0) + 1 / (_RANK_OFFSET + rank)
-    best = sorted(scores, key=lambda i: (-scores[i], i))[:limit]
-    return store.passages(best)
+    vector = embed(query) if embed and not phrases else None
+    with store.one_moment():
+        rankings = [_by_words(store, query, phrases, matters)]
+        if vector is not None:
+            rankings.append(_by_meaning(store, vector, matters))
+        scores: dict[int, float] = {}
+        for ranking in rankings:
+            for rank, passage_id in enumerate(ranking):
+                scores[passage_id] = scores.get(passage_id, 0.0) + 1 / (_RANK_OFFSET + rank)
+        best = sorted(scores, key=lambda i: (-scores[i], i))[:limit]
+        return store.passages(best, matters)
 
 
 def _words(text: str) -> list[str]:

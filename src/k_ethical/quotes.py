@@ -17,8 +17,14 @@ _TOKEN = re.compile(
     r"|\d+(?:[.,]\d+)*"
     r"|[.,;:?!%()/&$\u20b9]"
 )
+_NOTE = r"(?:sic|emphasis(?:\s+(?:is|was))?\s+(?:supplied|added|ours|mine|in\s+original))"
 _ELLIPSIS = re.compile(
-    r"\.\s?\.\s?\.[\s.]*|\u2026|\*\s?\*[\s*]*|\[[^\]]*\]|\([^()]*(?:emphasis|sic)[^()]*\)", re.I
+    rf"\.\s?\.\s?\.[\s.]*|\u2026|\*\s?\*[\s*]*|\[[^\]]*\]|\(\s*{_NOTE}\s*[.:]?\s*\)", re.I
+)
+# Leaving out one of these words can turn a sentence into its opposite.
+_TURNING_WORDS = frozenset(
+    "not no nor never neither none cannot without unless except but however only if provided subject"
+    " hardly rarely nothing nobody dont didnt doesnt cant isnt wasnt wont shouldnt".split()
 )
 MIN_WORDS = 3
 MAX_GAP = 3000  # characters that "..." may leave out
@@ -55,8 +61,25 @@ def parts(quote: str) -> list[list[str]]:
     return found
 
 
-def find(quote: str, text: str, begin: int = 0) -> tuple[int, int] | None:
-    """Where a quote stands in a text at or after `begin`, as (start, end), or None.
+def keep_brackets(quote: str) -> str:
+    """The quote with the words in [brackets] as ordinary words, except for a bracketed ellipsis."""
+    return re.sub(r"\[([^\]]*\w[^\]]*)\]", r"\1", quote)
+
+
+@dataclass(frozen=True)
+class Match:
+    start: int
+    end: int
+    left_out: tuple[str, ...]  # the source's words at each "..." of the quote
+
+    @property
+    def turns(self) -> bool:
+        """Whether the quote leaves out a word that can change the meaning, such as "not"."""
+        return any(word in _TURNING_WORDS for gap in self.left_out for word in tokens(gap).words)
+
+
+def find(quote: str, text: str, begin: int = 0) -> Match | None:
+    """Where a quote stands in a text at or after `begin`, or None.
 
     Every part must be there, in order and close together. A part that is too short to mean
     anything on its own still counts: leaving it out could hide a changed "not".
@@ -91,7 +114,10 @@ def find(quote: str, text: str, begin: int = 0) -> tuple[int, int] | None:
             spans.append(following)
         gaps = [source.starts[b[0]] - source.ends[a[1] - 1] for a, b in pairwise(spans)]
         if len(spans) == len(wanted) and all(gap <= MAX_GAP for gap in gaps):
-            return source.starts[first[0]], source.ends[spans[-1][1] - 1]
+            left_out = tuple(
+                text[source.ends[a[1] - 1] : source.starts[b[0]]] for a, b in pairwise(spans)
+            )
+            return Match(source.starts[first[0]], source.ends[spans[-1][1] - 1], left_out)
         search_from = offsets[first[0]] + 1
     return None
 

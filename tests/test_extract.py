@@ -39,6 +39,44 @@ def test_docx_reads_tables_and_tracked_insertions_but_not_deletions(tmp_path):
     assert result.sections[0].locator == "paragraphs 1-2"
 
 
+def test_docx_reads_notes_and_headers_and_reports_pictures(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (50, 50)).save(tmp_path / "scan.png")
+    document = docx.Document()
+    document.add_paragraph("See the scan.")
+    document.add_picture(str(tmp_path / "scan.png"))
+    document.sections[0].header.paragraphs[0].text = "Privileged and confidential"
+    document.save(str(tmp_path / "a.docx"))
+    result = extract(tmp_path / "a.docx")
+    assert ("header", "Privileged and confidential") in [
+        (s.locator, s.text) for s in result.sections
+    ]
+    assert result.problems == ["has pictures (1), and any text in them was not read"]
+
+
+def test_docx_keeps_hyphens_and_leaves_out_moved_text(tmp_path):
+    document = docx.Document()
+    ns = nsdecls("w")
+    paragraph = document.add_paragraph("Clause ")
+    run = "<w:r><w:t>10</w:t><w:noBreakHyphen/><w:t>15 applies</w:t></w:r>"
+    paragraph._p.append(parse_xml(f"<w:ins {ns}>{run}</w:ins>"))
+    paragraph._p.append(parse_xml(f"<w:moveFrom {ns}><w:r><w:t>gone</w:t></w:r></w:moveFrom>"))
+    document.save(str(tmp_path / "a.docx"))
+    assert extract(tmp_path / "a.docx").sections[0].text == "Clause 10-15 applies"
+
+
+def test_a_scan_with_a_stamp_is_reported(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (50, 50)).save(tmp_path / "scan.png")
+    canvas = Canvas(str(tmp_path / "a.pdf"))
+    canvas.drawImage(str(tmp_path / "scan.png"), 0, 0, 500, 700)
+    canvas.drawString(72, 700, "Scanned with CamScanner - Page 1 of 1")
+    canvas.save()
+    assert "perhaps scanned" in extract(tmp_path / "a.pdf").problems[0]
+
+
 def test_bad_files_are_reported_and_never_raise(tmp_path):
     for name, raw in {
         "a.pdf": b"nonsense",
