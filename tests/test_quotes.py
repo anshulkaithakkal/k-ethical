@@ -22,8 +22,8 @@ TEXT = (
     ],
 )
 def test_true_quotes(quote):
-    start, end = find(quote, TEXT)
-    assert 0 <= start < end <= len(TEXT)
+    match = find(quote, TEXT)
+    assert 0 <= match.start < match.end <= len(TEXT)
 
 
 @pytest.mark.parametrize(
@@ -41,6 +41,16 @@ def test_true_quotes(quote):
 )
 def test_false_quotes(quote):
     assert find(quote, TEXT) is None
+
+
+def test_an_ellipsis_that_hides_a_not():
+    assert find("A decree shall ... be passed merely because", TEXT).turns
+    assert not find("A decree shall not be passed ... the court's duty remains", TEXT).turns
+
+
+def test_only_whole_notes_in_round_brackets_are_ignored():
+    assert find("delay alone (sic) does not defeat the claim", TEXT)
+    assert find("delay alone (the classic mark of guilt) does not defeat the claim", TEXT) is None
 
 
 def test_begin_skips_the_headnote():
