@@ -413,3 +413,22 @@ def test_decision_rules(e):
         assert result == Result.MISMATCH
     if result == Result.QUOTE_FOUND:
         assert e.quote == "judgment"
+
+
+@pytest.mark.parametrize(
+    ("matched_by", "names_agree", "quote", "right"),
+    [
+        ("citation", True, "judgment", Result.QUOTE_FOUND),
+        ("citation", None, "judgment", Result.QUOTE_FOUND),  # the exact words are strong evidence
+        ("names", True, "judgment", Result.QUOTE_FOUND),
+        ("citation", True, "headnote", Result.MISMATCH),  # an editor's words, not the court's
+        ("citation", True, "unclear", Result.CASE_FOUND),
+        ("citation", True, "no text", Result.CASE_FOUND),
+        ("citation", True, None, Result.CASE_FOUND),
+        ("several", None, None, Result.CASE_FOUND),
+        ("several", None, "judgment", Result.CASE_FOUND),  # perhaps not the case that is meant
+    ],
+)
+def test_judgement_calls(matched_by, names_agree, quote, right):
+    evidence = Evidence(True, matched_by, names_agree, numbers_agree=True, quote=quote)
+    assert decide_result(evidence) == right

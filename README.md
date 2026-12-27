@@ -42,14 +42,14 @@ Without the browser: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
 | Result | Meaning |
 |---|---|
 | **Quote found** | The case is in our data and the quoted words are in the judgment |
-| **Case found, quote not checked** | The case is in our data. There was no quote, or it could not be confirmed |
-| **Mismatch** | The number belongs to other parties, or the quoted words are not in the judgment |
+| **Case found, quote not checked** | The case is in our data, or more than one case fits. There was no quote, or it could not be confirmed |
+| **Mismatch** | The number belongs to other parties, or the quoted words are not in the judgment itself |
 | **Not in our index** | We have no such case. **This does not mean that it is false:** our data has gaps |
 | **Could not check** | A High Court case, or something that we cannot read |
 
 - A quote whose "..." leaves out a word such as "not", or that changes words in [brackets], is never shown as found. The
   words that were left out are shown.
-- A quote that stands only in the headnote is pointed out, because editors wrote the headnote and not the court.
+- A quote that stands only in the headnote is a mismatch, because editors wrote the headnote and not the court.
 - Case names and numbers are checked against 38,439 reported Supreme Court cases since 1950. Quotes can be checked for the
   1,966 of them that we hold in full, 2024 onwards.
 - SCC, AIR and other private report numbers cannot be looked up. Those cases are matched by party names and year.
@@ -73,6 +73,7 @@ Three things are up to you:
 |---|---|
 | Sentences from real judgments, recognised as true quotes | 882 of 882 |
 | The same sentences with one word removed or "not" added, wrongly accepted | 0 of 882 |
+| Planted citations in a test draft, given the right result | 20 of 20 |
 | Questions where the AI's first passage was right, looking in one matter | 20 of 20 |
 | The same questions, looking in all matters | 18 of 20 |
 | Questions with no answer in the files, where it said so, in one matter | 5 of 5 |
@@ -104,6 +105,7 @@ pip install -e ".[dev]"
 ruff check . && pytest
 python scripts/evaluate.py
 python scripts/evaluate_citations.py
+python scripts/evaluate_draft.py
 ```
 
 Judgments: [Indian Supreme Court Judgments](https://registry.opendata.aws/indian-supreme-court-judgments/), CC-BY-4.0. Language model:
