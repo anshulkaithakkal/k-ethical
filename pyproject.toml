@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "k-ethical"
+version = "0.1.0"
+description = "Private, office-only search and citation checking for Indian law firms"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Anshul Kaithakkal" }]
+dependencies = [
+    "fastapi>=0.115",
+    "fastembed>=0.7",
+    "numpy>=1.26",
+    "pyarrow>=17",
+    "pypdf>=5",
+    "python-docx>=1.1",
+    "python-multipart>=0.0.9",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx", "httpx2", "reportlab>=4", "ruff>=0.9"]
+
+[project.scripts]
+k-ethical = "k_ethical.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+k_ethical = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "SIM905"] # the formatter wraps code; long strings stay whole
