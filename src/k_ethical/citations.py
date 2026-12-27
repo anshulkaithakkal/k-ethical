@@ -240,7 +240,9 @@ _SHORT_FORMS = {
 
 def name_words(name: str) -> list[str]:
     name = re.sub(
-        r"\b(?:\w\.\s?)+(?=\W|$|\w\b)", lambda m: re.sub(r"[.\s]", "", m.group()) + " ", name
+        r"(?<![\w/])(?:\w\.\s?)+(?=\W|$|\w\b)",
+        lambda m: re.sub(r"[.\s]", "", m.group()) + " ",
+        name,
     )
     words = re.findall(r"[a-z0-9]+", re.sub(r"['\u2019]", "", name.lower()))
     words = " ".join(_SHORT_FORMS.get(w, w) for w in words).split()
