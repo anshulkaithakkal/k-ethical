@@ -1,0 +1,266 @@
+{
+  "model": "Qwen3-4B-Q4_K_M.gguf",
+  "machine": "Darwin arm64",
+  "answerable": 20,
+  "in_top_5": 20,
+  "in_top_5_of_all_matters": 20,
+  "picked_first": 20,
+  "picked": 20,
+  "picked_first_in_all_matters": 18,
+  "picked_in_all_matters": 19,
+  "unanswerable": 5,
+  "said_not_found": 5,
+  "said_not_found_in_all_matters": 3,
+  "seconds_to_start_model": 7.0,
+  "median_seconds": 5.1,
+  "slowest_seconds": 15.5,
+  "answers": [
+    {
+      "question": "What is the monthly rent?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.6
+    },
+    {
+      "question": "When does the lease end?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.1
+    },
+    {
+      "question": "Can the tenant sub-let the shop?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 2,
+      "seconds": 5.2
+    },
+    {
+      "question": "Who has to fix the roof?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 2,
+      "seconds": 5.4
+    },
+    {
+      "question": "How much notice is needed to end the lease?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.1
+    },
+    {
+      "question": "Did the landlord know about Pavit Garments?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": false,
+      "picked_in_all_matters": false,
+      "passages_picked": 2,
+      "seconds": 5.8
+    },
+    {
+      "question": "Was the June rent paid?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.8
+    },
+    {
+      "question": "Why does the landlord want the tenant out?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.7
+    },
+    {
+      "question": "Why did the bank return the cheque?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.3
+    },
+    {
+      "question": "When was the demand notice delivered?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.1
+    },
+    {
+      "question": "What interest is due on late payment?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.8
+    },
+    {
+      "question": "How soon must defects be reported?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.3
+    },
+    {
+      "question": "Has the other side offered to settle?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 4.9
+    },
+    {
+      "question": "What is their defence about the cheque?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.0
+    },
+    {
+      "question": "Who signs cheques for the buyer?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 2.9
+    },
+    {
+      "question": "What salary was she appointed on?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 3.8
+    },
+    {
+      "question": "Was an inquiry required before dismissal?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 3.4
+    },
+    {
+      "question": "Did she tell the school she was pregnant?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 15.5
+    },
+    {
+      "question": "What reason did the school give for ending her job?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": true,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 6.0
+    },
+    {
+      "question": "How much notice was she entitled to?",
+      "in_top_5": true,
+      "in_top_5_of_all_matters": true,
+      "picked_first": true,
+      "picked": true,
+      "picked_first_in_all_matters": false,
+      "picked_in_all_matters": true,
+      "passages_picked": 1,
+      "seconds": 5.2
+    }
+  ],
+  "no_answer_exists": [
+    {
+      "question": "What is the landlord's bank account number?",
+      "said_not_found": true,
+      "said_not_found_in_all_matters": true
+    },
+    {
+      "question": "Who is the judge hearing the eviction case?",
+      "said_not_found": true,
+      "said_not_found_in_all_matters": false
+    },
+    {
+      "question": "What is the GST number of Bluepeak Agro?",
+      "said_not_found": true,
+      "said_not_found_in_all_matters": true
+    },
+    {
+      "question": "How many students does the school have?",
+      "said_not_found": true,
+      "said_not_found_in_all_matters": true
+    },
+    {
+      "question": "What compensation did the court award her?",
+      "said_not_found": true,
+      "said_not_found_in_all_matters": false
+    }
+  ]
+}
