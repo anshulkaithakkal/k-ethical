@@ -96,7 +96,9 @@ def _by_meaning(store: Store, vector: np.ndarray, matters: Sequence[int] | None)
 @lru_cache(maxsize=1)
 def _model(download: bool):
     from fastembed import TextEmbedding
+    from loguru import logger
 
+    logger.disable("fastembed")  # the app itself says when the model is missing
     return TextEmbedding(
         settings.EMBED_MODEL,
         cache_dir=str(settings.models_dir() / "embed"),

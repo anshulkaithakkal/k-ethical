@@ -244,6 +244,12 @@ def _files(root: Path) -> Iterator[tuple[Path, str | None]]:
     yield from failed
 
 
+def survey(root: Path) -> tuple[int, int]:
+    """(matters, files) in a folder, from the names alone. No file is opened."""
+    readable = [file.relative_to(root) for file, problem in _files(root) if problem is None]
+    return len({path.parts[0] for path in readable if len(path.parts) > 1}), len(readable)
+
+
 def _reason_to_skip(path: Path, root: Path) -> str | None:
     if path.name.startswith("."):
         return "it is hidden"
