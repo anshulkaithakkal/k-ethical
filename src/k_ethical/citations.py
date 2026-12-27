@@ -54,8 +54,20 @@ class Evidence:
 
 def decide_result(evidence: Evidence) -> Result:
     """The rule at the heart of the product: which result does a lawyer see for these facts?"""
-    # TODO(human): return the right Result for this evidence
-    raise NotImplementedError
+    if not evidence.covered:
+        return Result.COULD_NOT_CHECK
+    if evidence.matched_by is None:
+        return Result.NOT_IN_INDEX
+    # `is False`, because None means the names tell us nothing, not that they disagree.
+    if evidence.names_agree is False or not evidence.numbers_agree:
+        return Result.MISMATCH
+    # A headnote is the editor's words, so quoting it as the court's is an error.
+    if evidence.quote in ("missing", "headnote"):
+        return Result.MISMATCH
+    # With several possible cases, we cannot say the quote is from the one the draft means.
+    if evidence.quote == "judgment" and evidence.matched_by != "several":
+        return Result.QUOTE_FOUND
+    return Result.CASE_FOUND
 
 
 @dataclass

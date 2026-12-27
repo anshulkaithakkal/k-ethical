@@ -1,0 +1,128 @@
+{
+  "planted": 20,
+  "findings": 20,
+  "right": 20,
+  "wrongly_reassuring": 0,
+  "citations": [
+    {
+      "planted": "quote with no case",
+      "right": "Could not check",
+      "got": "Could not check",
+      "text": "It is settled that “The High Court placed reliance on the Delhi High Court’s judgment in Flipkart India Private Limited v.”"
+    },
+    {
+      "planted": "right, neutral number",
+      "right": "Quote found",
+      "got": "Quote found",
+      "text": "Reliance is placed on Central Bureau Of Investigation v. Jagat Ram, 2024 INSC 952, where it was held: “However, a mere error, omission or irregularity in sanction is not considered to be fatal unless it has resulted in the failure of justice or has been occasioned thereby.”"
+    },
+    {
+      "planted": "right, neutral number",
+      "right": "Quote found",
+      "got": "Quote found",
+      "text": "Reliance is placed on Rajiv Ghosh v. Satya Naryan Jaiswal, 2025 INSC 467, where it was held: “The father of the defendant, Late Ranjan Ghosh was a regular tenant under the plaintiff in respect of the suit premises at a monthly rent of Rs.”"
+    },
+    {
+      "planted": "right, S.C.R. number",
+      "right": "Quote found",
+      "got": "Quote found",
+      "text": "Reliance is placed on Central Bureau Of Investigation v. Ramesh Chander Diwan, [2025] 4 S.C.R. 1476, where it was held: “The High Court held that even though the respondent had retired from service, the amended provisions of Section 19 of the PC Act would have no retrospective application and, therefore, he was not entitled to derive any benefit of such amendment.”"
+    },
+    {
+      "planted": "right, both numbers",
+      "right": "Quote found",
+      "got": "Quote found",
+      "text": "Reliance is placed on Kiran Jyot Maini v. Anish Pramod Patel, 2024 INSC 530 : [2024] 7 S.C.R. 942, where it was held: “Both the parties challenged this order through two separate appeals before the Additional Sessions Judge, Gautam Budh Nagar.”"
+    },
+    {
+      "planted": "right, no quote",
+      "right": "Case found, quote not checked",
+      "got": "Case found, quote not checked",
+      "text": "Reliance is placed on Karikho Kri v. Nuney Tayang And Another, 2024 INSC 289."
+    },
+    {
+      "planted": "right, no quote, older case",
+      "right": "Case found, quote not checked",
+      "got": "Case found, quote not checked",
+      "text": "Reliance is placed on Rattan Anmol Singh And Another v. Atma Ram And Others, [1955] 1 S.C.R. 481."
+    },
+    {
+      "planted": "right, but we do not hold the text",
+      "right": "Case found, quote not checked",
+      "got": "Case found, quote not checked",
+      "text": "Reliance is placed on Amireddi Rajagopala Rao And Others v. Amireddi Sitharamamma And Others, [1965] 3 S.C.R. 122, where it was held: “However, a mere error, omission or irregularity in sanction is not considered to be fatal unless it has resulted in the failure of justice or has been occasioned thereby.”"
+    },
+    {
+      "planted": "\"...\" hides the word \"not\"",
+      "right": "Case found, quote not checked",
+      "got": "Case found, quote not checked",
+      "text": "Reliance is placed on Inder Singh v. The State Of Madhya Pradesh, 2025 INSC 382, where it was held: “The Government Departments are under an obligation to exercise due diligence to ensure that their right to initiate legal proceedings is ... extinguished by operation of the law of limitation.”"
+    },
+    {
+      "planted": "one word removed from the quote",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Karikho Kri v. Nuney Tayang And Another, 2024 INSC 289, where it was held: “AR-11-2446; Kinetic Zing Scooty owned by wife of the returned candidate, Smti.”"
+    },
+    {
+      "planted": "\"not\" added to the quote",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Bhupinderpal Singh Gill v. State Of Punjab And Others, 2025 INSC 83, where it was held: “While 1 GoP 2 Civil Surgeon not refuting the charges levelled against him, the appellant cross- examined the two witnesses produced on behalf of the prosecution in support of the charges.”"
+    },
+    {
+      "planted": "quote from another case",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Inder Singh v. The State Of Madhya Pradesh, 2025 INSC 382, where it was held: “The Inspector PW-1 and the team members intercepted a Toyota Qualis vehicle bearing registration no.”"
+    },
+    {
+      "planted": "quote from the headnote",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Bernard Francis Joseph Vaz And Others v. Government Of Karnataka And Others, 2025 INSC 3, where it was held: “For payment of compensation, the appellants pleaded to shift the date for considering the market value of land as on the date of the award and not as on the date of the Preliminary Notification.”"
+    },
+    {
+      "planted": "number of another case",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Bernard Francis Joseph Vaz And Others v. Government Of Karnataka And Others, 2024 INSC 211."
+    },
+    {
+      "planted": "two numbers of different cases",
+      "right": "Mismatch",
+      "got": "Mismatch",
+      "text": "Reliance is placed on Hem Raj v. The State Of Himachal Pradesh, 2026 INSC 332 : [2024] 3 S.C.R. 778."
+    },
+    {
+      "planted": "number that does not exist",
+      "right": "Not in our index",
+      "got": "Not in our index",
+      "text": "Reliance is placed on International Seaport Dredging Pvt Ltd v. Kamarajar Port Limited, 2024 INSC 99871."
+    },
+    {
+      "planted": "page that does not exist",
+      "right": "Not in our index",
+      "got": "Not in our index",
+      "text": "Reliance is placed on International Seaport Dredging Pvt Ltd v. Kamarajar Port Limited, [2024] 2 S.C.R. 99871."
+    },
+    {
+      "planted": "invented parties",
+      "right": "Not in our index",
+      "got": "Not in our index",
+      "text": "See Zorblat Quintex v. Vandermeer Plimsoll, (2019) 4 SCC 871."
+    },
+    {
+      "planted": "High Court case",
+      "right": "Could not check",
+      "got": "Could not check",
+      "text": "See Zorblat Quintex v. Vandermeer Plimsoll, 2023 SCC OnLine Del 4411."
+    },
+    {
+      "planted": "High Court case, neutral number",
+      "right": "Could not check",
+      "got": "Could not check",
+      "text": "See Zorblat Quintex v. Vandermeer Plimsoll, 2024:DHC:4411."
+    }
+  ]
+}
