@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The jobs may read the code and nothing else. They need no secrets.
+permissions:
+  contents: read
+
+# A new push to the same branch stops the older run, which saves minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are fixed to an exact commit, because a version tag can be moved to other code.
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - name: Read the sample firm with the real command
+        run: k-ethical index sample/firm
+
+  checks:
+    name: Style, files and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Only expected files are in the repository
+        run: |
+          expected='^(\.github/workflows/[^/]+\.yml|\.gitignore|README\.md|pyproject\.toml|(src|tests|scripts|results|sample)/.+)$'
+          private='\.(db|gguf|env|key|pem|swp)$|/\.[^/]+$'
+          unexpected=$( (git ls-files | grep -vE "$expected"; git ls-files | grep -E "$private") | sort -u || true)
+          if [ -n "$unexpected" ]; then
+            echo "These files should not be in the repository:"
+            echo "$unexpected"
+            exit 1
+          fi
+      - run: python -m pip install --upgrade pip setuptools
+      - run: python -m pip install -e ".[dev]" pip-audit
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: Known security holes in the packages we use
+        # Ignored: a crash in pillow's ImageMath, which has no fix yet. We never use ImageMath.
+        # Remove this once a fixed pillow is out.
+        run: pip-audit --skip-editable --ignore-vuln GHSA-rr9w-vmjp-9cg9
