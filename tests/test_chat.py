@@ -3,23 +3,13 @@ from pathlib import Path
 
 import pytest
 
+from fakes import FakeModel
 from k_ethical import chat, settings
 from k_ethical.cases import Cases
 from k_ethical.chat import Chat, to_path
 from k_ethical.llm import ModelError
 from k_ethical.show import block, plain
 from k_ethical.store import Store, survey
-
-
-class FakeModel:
-    def __init__(self, reply):
-        self.reply, self.prompts = reply, []
-
-    def complete(self, system, user, schema):
-        self.prompts.append(user)
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        return self.reply
 
 
 @pytest.fixture(autouse=True)
@@ -69,7 +59,7 @@ def test_the_whole_account_is_refused(talk):
 
 def test_it_asks_which_matter_and_then_keeps_it(talk, firm):
     model = FakeModel(PICKS_FIRST)
-    printed = talk(str(firm), "y", "monthly rent?", "1", "zebra clause?", model=model)
+    printed = talk(str(firm), "y", "monthly rent?", "1", "y", "zebra clause?", "y", model=model)
     assert printed.count("Which matter?") == 1
     assert printed.count("Looking in: Alpha") == 2
     assert "[1] lease.txt" in printed
@@ -105,7 +95,7 @@ def test_plain_search_is_never_called_an_answer(talk, firm, model):
 
 def test_open_only_opens_a_listed_file(talk, firm):
     opened = []
-    lines = (str(firm), "y", "/open 1", "monthly rent?", "1", "/open 1", "/open 7", "/open x")
+    lines = (str(firm), "y", "/open 1", "monthly rent?", "1", "y", "/open 1", "/open 7", "/open x")
     talk(*lines, model=FakeModel(PICKS_FIRST), opened=opened)
     assert opened == [(firm / "Alpha/lease.txt").resolve()]
 
@@ -124,7 +114,7 @@ def test_open_does_not_follow_a_link_out_of_the_folder(talk, firm, tmp_path):
             return super().complete(*args)
 
     opened = []
-    lines = (str(firm), "y", "monthly rent?", "1", "/open 1")
+    lines = (str(firm), "y", "monthly rent?", "1", "y", "/open 1")
     assert "moved or deleted" in talk(*lines, model=SwapsTheFile(PICKS_FIRST), opened=opened)
     assert opened == []
 
@@ -133,7 +123,17 @@ def test_a_new_folder_forgets_the_old_matter(talk, firm, tmp_path):
     other = tmp_path / "other"
     (other / "Gamma").mkdir(parents=True)
     (other / "Gamma/a.txt").write_text("Monthly fees are due.", encoding="utf-8")
-    lines = (str(firm), "y", "/matter", "1", "/folder", str(other), "y", "monthly?", "/open 1")
+    lines = (
+        str(firm),
+        "y",
+        "/matter",
+        "1",
+        "/folder",
+        str(other),
+        "y",
+        "Which monthly fees?",
+        "/open 1",
+    )
     printed = talk(*lines, model=FakeModel(PICKS_FIRST))
     assert "This replaces" in printed
     assert "Looking in: Gamma" in printed
@@ -192,3 +192,65 @@ def test_paths_as_people_write_them(tmp_path):
 def test_survey_opens_nothing(firm, monkeypatch):
     monkeypatch.setattr(Path, "read_bytes", lambda _: pytest.fail("a file was opened"))
     assert survey(firm) == (2, 4)
+
+
+def test_a_follow_up_is_searched_only_after_a_yes(talk, firm):
+    model = FakeModel(PICKS_FIRST, full="What is the zebra clause in the lease?")
+    start = (str(firm), "y", "What does the lease say on rent?", "1", "y", "and the zebra clause?")
+    printed = talk(*start, "n", model=model)
+    assert 'Do you mean: "What is the zebra clause in the lease?"' in printed
+    assert "type the whole question" in printed
+    assert len(model.prompts) == 1
+    talk("/matter", "1", start[2], "y", start[5], "y", "y", model=model)
+    assert "[Question] What is the zebra clause in the lease?" in model.prompts[-1]
+
+
+def test_a_follow_up_that_is_not_understood_is_not_guessed(talk, firm):
+    model = FakeModel(PICKS_FIRST, full="When did Mr. Dhanoa pay the rent?")  # a name nobody typed
+    printed = talk(str(firm), "y", "What is the monthly rent?", "1", "y", "and when?", model=model)
+    assert "Do you mean" not in printed
+    assert "type the whole question" in printed
+    assert len(model.prompts) == 1
+
+
+@pytest.mark.parametrize("question", ["why?", "rent", "what about it?"])
+def test_a_vague_question_is_asked_back(talk, firm, question):
+    model = FakeModel(PICKS_FIRST)
+    assert "Please ask a full question" in talk(str(firm), "y", question, "1", model=model)
+    assert model.prompts == []
+
+
+def test_a_matter_named_in_the_question_is_confirmed(talk, firm):
+    model = FakeModel(PICKS_FIRST)
+    lines = (
+        str(firm),
+        "y",
+        "What is the monthly rent in Alpha?",
+        "y",
+        "y",
+        "Is Beta paid monthly?",
+        "n",
+        "y",
+    )
+    printed = talk(*lines, model=model)
+    assert "Look in Alpha? (y/n)" in printed
+    assert "Look in Beta? (y/n)" in printed
+    assert printed.count("Looking in: Alpha") == 2
+    assert "Looking in: Beta" not in printed
+
+
+def test_earlier_questions_stay_in_their_matter(talk, firm):
+    model = FakeModel(PICKS_FIRST, full="What is the monthly rent?")
+    lines = (str(firm), "y", "What is the monthly rent?", "1", "y", "/matter", "2", "and the rent?")
+    assert "Do you mean" not in talk(*lines, model=model)
+
+
+def test_a_find_is_shown_with_its_words_and_confirmed(talk, firm):
+    check = {"words": "rent is rs 85,000", "answers": True}
+    model = FakeModel(PICKS_FIRST, check, full="What is the monthly rent and the zebra clause?")
+    lines = (str(firm), "y", "What is the monthly rent?", "1", "n", "and the zebra clause?")
+    printed = talk(*lines, model=model)
+    assert '[1] "rent is Rs. 85,000"' in printed  # as the file writes it, not as the model does
+    assert printed.index("not certain") < printed.index("Does this answer your question?")
+    assert "Then I have no answer" in printed
+    assert "Do you mean" not in printed  # a question without an answer explains nothing later

@@ -5,20 +5,10 @@ from socketserver import TCPServer
 
 import pytest
 
+from fakes import FakeModel
 from k_ethical.answer import ask
 from k_ethical.llm import LocalModel, ModelError
 from k_ethical.store import Store
-
-
-class FakeModel:
-    def __init__(self, reply):
-        self.reply, self.prompts = reply, []
-
-    def complete(self, system, user, schema):
-        self.prompts.append(user)
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        return self.reply
 
 
 @pytest.fixture
@@ -40,6 +30,40 @@ def test_numbers_that_were_not_offered_are_dropped(store, numbers):
     answer = ask(store, "monthly rent", model=FakeModel({"relevant": numbers}))
     assert answer.passages == []
     assert answer.others
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        {"words": "The monthly rent is Rs. 85,000", "answers": False},
+        {"words": "", "answers": True},
+        {"words": "...", "answers": True},
+        {"words": "the rent is Rs. 95,000", "answers": True},  # not in the file
+        {"words": "5,000", "answers": True},  # only the end of 85,000
+        {"words": "85,000", "answers": "yes"},
+        {"words": None, "answers": True},
+        {"answers": True},
+        {},
+    ],
+)
+def test_no_answer_unless_the_second_check_finds_the_words(store, check):
+    check = check or {"nothing": 1}
+    answer = ask(store, "What is the monthly rent?", model=FakeModel({"relevant": [1]}, check))
+    assert answer.passages == []
+    assert answer.used_ai
+    assert answer.others
+
+
+def test_a_broken_second_check_is_not_an_answer(store):
+    class Breaks(FakeModel):
+        def complete(self, system, user, schema):
+            if "answers" in schema["properties"]:
+                raise ModelError("it stopped")
+            return super().complete(system, user, schema)
+
+    answer = ask(store, "monthly rent", model=Breaks({"relevant": [1]}))
+    assert not answer.used_ai
+    assert "plain search results" in answer.note
 
 
 def test_search_still_works_without_a_model(store):

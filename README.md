@@ -44,13 +44,21 @@ Which matter?
 Number: 2
 Looking in: Harbans Textiles v Lakeview Estates (eviction)
 
+I am not certain. These words in your files may answer it:
+  [1] "ends on 31 March 2026"
+
 [1] lease deed.pdf, page 1
     ...
+
+Does this answer your question? (y/n)
 ```
 
 - It looks in one matter at a time, and always shows which.
-- If the AI finds no passage that answers the question, it gives no answer. `/close` shows the closest passages, marked as
-  not an answer. The AI can still pick a wrong passage, so read it before you rely on it.
+- **It does not guess.** Without words in your files that answer the question, it gives no answer. `/close` shows the closest
+  passages, marked as not an answer.
+- **You confirm what it finds.** It shows the exact words that it relies on. The AI is sometimes wrong here, so read them.
+- It understands follow-ups such as "and the rent?", and asks "Do you mean ...?" before it searches. If a question is not
+  clear, it asks back.
 - `/check draft.docx` checks a draft, `/cases` searches Supreme Court judgments, `/open 1` opens a file, and `/unread`
   lists what could not be read. `/help` shows everything.
 
@@ -93,16 +101,19 @@ Three things are up to you:
 | Sentences from real judgments, recognised as true quotes | 882 of 882 |
 | The same sentences with one word removed or "not" added, wrongly accepted | 0 of 882 |
 | Planted citations in a test draft, given the right result | 20 of 20 |
-| Questions where the AI's first passage was right, looking in one matter | 20 of 20 |
-| The same questions, looking in all matters | 18 of 20 |
-| Questions with no answer in the files, where it said so, in one matter | 5 of 5 |
-| The same questions, looking in all matters | 3 of 5 |
-| Middle waiting time for an answer, on an Apple M1 with 8 GB | 5.1 seconds |
+| **New questions with no answer in the files, where it still offered a passage** | **3 of 25** |
+| New questions with an answer, where it found the right passage | 10 of 10 |
+| New follow-up questions, where it found the right passage | 9 of 10 |
+| The questions used to build the checks: wrongly offered / found | 0 of 20 / 20 of 20 |
+| Middle waiting time for an answer, on an Apple M1 with 8 GB | 6.5 seconds |
+
+**It can still offer words that do not answer the question.** For example, it offered the date on a notice for the question
+when the client received it. That is why it asks you to confirm.
 
 The invented firm has 12 short files, and the same person wrote the files and the questions. Expect lower scores on real files.
-**Choose one matter when you can**, and always look at "Other close passages" too. Details are in [results](results), and `scripts/` has the programs that measure them.
+Details are in [results](results), and `scripts/` has the programs that measure them.
 
-**The AI only picks passages. It writes nothing.** We tried short AI summaries and took them out: one said the opposite of
+**The AI only picks passages and rewrites follow-up questions. It never writes an answer.** We tried short AI summaries and took them out: one said the opposite of
 the passage that it summarised.
 
 ## Limits
@@ -122,7 +133,7 @@ the passage that it summarised.
 ```
 pip install -e ".[dev]"
 ruff check . && pytest
-python scripts/evaluate.py
+python scripts/evaluate.py            # about ten minutes
 python scripts/evaluate_citations.py
 python scripts/evaluate_draft.py
 ```

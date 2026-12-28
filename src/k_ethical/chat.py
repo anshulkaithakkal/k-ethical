@@ -1,7 +1,7 @@
 """The chat in the terminal. One person, one folder, one matter at a time.
 
-It never guesses. Without a passage that answers the question it says so, and it never looks in
-all matters at once, because that is where the AI picked wrong passages in our tests.
+It never guesses. Without a passage that answers the question it says so. If the question is not
+clear it asks back, and it never looks in all matters at once. What it does find, the user confirms.
 """
 
 import os
@@ -11,7 +11,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from k_ethical import settings, show
+from k_ethical import context, settings, show
 from k_ethical.answer import Answer, ask
 from k_ethical.cases import Cases
 from k_ethical.citations import check
@@ -51,6 +51,7 @@ class Chat:
         self.matter: tuple[int, str] | None = None
         self.shown: list[Passage] = []  # what /open can open: only the firm's own files
         self.near: list[Passage] = []
+        self.earlier: list[str] = []  # questions in this matter, kept only while the chat is open
 
     def run(self) -> None:
         """Talk until the user stops with /quit, Ctrl+C or Ctrl+D."""
@@ -135,7 +136,7 @@ class Chat:
         report = self.store.index_folder(folder, self.embed_passages)
         self.shown, self.near = [], []
         if self.matter and self.matter not in self._matters():
-            self.matter = None
+            self._use(None)
         self.write(f"{report.added} read, {report.unchanged} unchanged, {report.removed} removed.")
         if report.problems:
             self.write(f"{len(report.problems)} could not be fully read. Type /unread to see why.")
@@ -158,7 +159,7 @@ class Chat:
             self.write("There are no files to search. Type /folder to choose a folder.")
             return False
         if len(matters) == 1:
-            self.matter = matters[0]
+            self._use(matters[0])
             self.write(f"There is one matter: {plain(self.matter[1])}")
             return True
         self.write("Which matter?")
@@ -168,8 +169,20 @@ class Chat:
         if not re.fullmatch(r"[0-9]{1,6}", choice) or not 1 <= int(choice) <= len(matters):
             self.write("No matter chosen, so nothing was searched.")
             return False
-        self.matter = matters[int(choice) - 1]
+        self._use(matters[int(choice) - 1])
         return True
+
+    def _use(self, matter: tuple[int, str] | None) -> None:
+        if matter != self.matter:
+            self.earlier, self.shown, self.near = [], [], []
+        self.matter = matter
+
+    def _settle_matter(self, question: str) -> bool:
+        """Make sure that one matter is chosen. If the question names another one, ask."""
+        named = context.named_matter(question, self._matters())
+        if named and named != self.matter and self._yes(f"Look in {plain(named[1])}?"):
+            self._use(named)
+        return self.matter is not None or self._choose_matter()
 
     # --- questions ---
 
@@ -177,16 +190,47 @@ class Chat:
         if len(question) > LONGEST_QUESTION:
             self.write("That is too long for a question. To check a draft, use /check FILE.")
             return
-        if self.matter is None and not self._choose_matter():
+        if not self._settle_matter(question):
             return
+        question = self._clear(question)
+        if question is None:
+            return
+        self.earlier.append(question)
         number, name = self.matter
         self.write(f"Looking in: {plain(name)}")
         answer = ask(self.store, question, [number], self.embed_query, self.model)
         self.shown = self._answer(answer)
+        if (
+            answer.used_ai
+            and answer.passages
+            and not self._yes("\nDoes this answer your question?")
+        ):
+            self.earlier.pop()
+            self.write("Then I have no answer. Try other words, or /close for close passages.")
         if not answer.used_ai or not answer.passages:
             unread = sum(path.startswith(f"{name}/") for path, _ in self.store.problems())
             if unread:
                 self.write(f"{unread} files here could not be fully read. Type /unread.")
+
+    def _clear(self, question: str) -> str | None:
+        """The question in a form that can be searched, or None after asking for a better one."""
+        if self.earlier and context.leans_on_earlier(question):
+            full = context.full_question(question, self.earlier, self.model)
+            if full and context.subject(full) == context.subject(question):
+                return question
+            if full and self._yes(f'Do you mean: "{plain(full)}"?'):
+                return full
+            self.write("Then please type the whole question, so that I do not guess.")
+            return None
+        if context.too_vague(question):
+            about = " ".join(context.subject(question))
+            self.write(
+                f'What do you want to know about "{plain(about)}"? Please ask a full question.'
+                if about
+                else "What is this about? Please ask a full question."
+            )
+            return None
+        return question
 
     def _cases(self, words: str) -> None:
         """Plain search. The AI does not pick here: it offered a wrong passage when we tried it."""
@@ -215,13 +259,15 @@ class Chat:
         """Print an answer, and return the passages that were printed."""
         self.near = answer.others
         if answer.used_ai and answer.passages:
+            # Our tests show that the AI is sometimes wrong here, so nothing is called an answer.
+            self.write("I am not certain. These words in your files may answer it:")
+            for number, words in enumerate(answer.words, start=1):
+                self.write(f'  [{number}] "{plain(words)}"')
             self._passages(answer.passages, _place)
-            if answer.others:
-                self.write("\nRead the passage before you rely on it. /close shows other passages.")
             return answer.passages
         if answer.used_ai:
             self.write("I found no passage that answers this, so I give no answer.")
-            self.write("Try other words, or type /close to see the closest passages.")
+            self.write("Try other words, /matter for another matter, or /close for close passages.")
             return []
         if answer.passages:
             self.write(f"{answer.note}\nThis is not an answer, only passages with similar words:")

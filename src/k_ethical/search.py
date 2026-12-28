@@ -13,7 +13,7 @@ QueryEmbedder = Callable[[str], np.ndarray]
 CANDIDATES = 50
 _RANK_OFFSET = 60  # the usual constant for merging rankings: softens the lead of the top ranks
 
-_STOPWORDS = frozenset(
+STOPWORDS = frozenset(
     "a an and any are as at be been by can could did do does for from had has have how i in into is"
     " it its me my of on or our shall should than that the their there these they this those to"
     " under was we were what when where which who whom whose why will with would you your".split()
@@ -67,7 +67,7 @@ def _by_words(
         match = " AND ".join(f'"{" ".join(_words(p))}"' for p in phrases)
     else:
         words = _words(query)
-        useful = [w for w in words if w.lower() not in _STOPWORDS] or words
+        useful = [w for w in words if w.lower() not in STOPWORDS] or words
         if not useful:
             return []
         match = " OR ".join(f'"{w}"' for w in useful)

@@ -48,7 +48,7 @@ class LocalModel:
             "chat_template_kwargs": {"enable_thinking": False},
             "temperature": 0,
             "seed": 0,
-            "max_tokens": 60,
+            "max_tokens": 300,
         }
         status, raw = self._request("POST", "/v1/chat/completions", json.dumps(body))
         if status != 200:
