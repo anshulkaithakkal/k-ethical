@@ -4,8 +4,6 @@ import argparse
 import os
 import signal
 import sys
-import threading
-import webbrowser
 from pathlib import Path
 
 from k_ethical import settings
@@ -27,17 +25,13 @@ def main() -> int:
     index.add_argument("folder", type=Path)
     check = commands.add_parser("check", help="check the citations in a draft")
     check.add_argument("draft", type=Path)
-    serve = commands.add_parser("serve", help="open the app")
-    serve.add_argument("--port", type=int, default=8765)
-    serve.add_argument("--no-ai", action="store_true", help="plain search only, starts faster")
-    serve.add_argument("--no-browser", action="store_true")
     options = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):  # Windows consoles may not use UTF-8
         stream.reconfigure(encoding="utf-8", errors="replace")
     if options.command != "setup":
         os.environ["HF_HUB_OFFLINE"] = "1"  # read when the library is first imported
     try:
-        actions = {"setup": _setup, "index": _index, "check": _check, "serve": _serve}
+        actions = {"setup": _setup, "index": _index, "check": _check}
         return actions.get(options.command, _chat)(options)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -140,22 +134,6 @@ def _start(options: argparse.Namespace):
     if not embedders:
         print("Search by words only: the search model is missing. Run: k-ethical setup")
     return embedders, model
-
-
-def _serve(options: argparse.Namespace) -> int:
-    import uvicorn
-
-    from k_ethical.app import create_app
-
-    embedders, model = _start(options)
-    address = f"http://127.0.0.1:{options.port}"
-    print(f"k-ethical is running at {address}  (press Ctrl+C to stop)")
-    if not options.no_browser:
-        threading.Timer(1, webbrowser.open, [address]).start()
-    uvicorn.run(
-        create_app(embedders, model), host="127.0.0.1", port=options.port, log_level="warning"
-    )
-    return 0
 
 
 if __name__ == "__main__":

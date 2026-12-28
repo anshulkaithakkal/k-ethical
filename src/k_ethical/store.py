@@ -20,7 +20,7 @@ UNFILED = "Unfiled"
 Embedder = Callable[[Sequence[str]], np.ndarray]
 
 # AUTOINCREMENT matters: without it, the id of a removed matter is given to the next new one, and a
-# browser tab that is still open would show the wrong client's files.
+# chat that still has the old one chosen would show the wrong client's files.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS matters (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE);
@@ -72,7 +72,6 @@ class IndexReport:
 
 class Store:
     def __init__(self, path: Path | str) -> None:
-        # The web app answers requests on several threads; it takes a new Store for each one.
         self.db = sqlite3.connect(path, timeout=30)
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.execute("PRAGMA journal_mode = WAL")
