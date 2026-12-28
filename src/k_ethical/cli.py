@@ -17,7 +17,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         prog="k-ethical", description="Private search and citation checking for a law firm."
     )
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--no-ai", action="store_true", help="plain search only, starts faster")
+    commands = parser.add_subparsers(dest="command", title="without a command, the chat opens")
     setup = commands.add_parser(
         "setup", help="download the public data and models (needs internet)"
     )
@@ -36,9 +37,8 @@ def main() -> int:
     if options.command != "setup":
         os.environ["HF_HUB_OFFLINE"] = "1"  # read when the library is first imported
     try:
-        return {"setup": _setup, "index": _index, "check": _check, "serve": _serve}[
-            options.command
-        ](options)
+        actions = {"setup": _setup, "index": _index, "check": _check, "serve": _serve}
+        return actions.get(options.command, _chat)(options)
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
@@ -79,6 +79,7 @@ def _index(options: argparse.Namespace) -> int:
 
 
 def _check(options: argparse.Namespace) -> int:
+    from k_ethical import show
     from k_ethical.cases import Cases
     from k_ethical.citations import check
     from k_ethical.extract import extract
@@ -93,22 +94,28 @@ def _check(options: argparse.Namespace) -> int:
         return 1
     with Store(settings.cases_db()) as store:
         findings = check("\n".join(s.text for s in draft.sections), Cases(store))
-    for finding in findings:
-        print(f"\n[{finding.result}] {finding.cited}")
-        lines = [("Quote", finding.quote), ("Case", finding.case), ("Place", finding.place)]
-        lines += [("Text", finding.source_text), *(("Note", note) for note in finding.notes)]
-        for label, value in lines:
-            if value:
-                print(f"  {label + ':':<7}{value}")
-    print(f"\n{len(findings)} citations and quotes looked at.")
+    show.findings(findings, print)
     return 0
 
 
-def _serve(options: argparse.Namespace) -> int:
-    import uvicorn
+def _chat(options: argparse.Namespace) -> int:
+    import contextlib
 
+    from k_ethical.chat import Chat
+    from k_ethical.store import Store
+
+    with contextlib.suppress(ImportError):  # not on Windows, whose console does this itself
+        import readline  # noqa: F401  arrow keys and earlier questions; nothing is saved
+
+    embedders, model = _start(options)
+    with Store(settings.firm_db()) as store:
+        Chat(store, embedders, model).run()
+    return 0
+
+
+def _start(options: argparse.Namespace):
+    """The search model and the AI model, or None for each one that is missing."""
     from k_ethical import install, llm
-    from k_ethical.app import create_app
     from k_ethical.search import load_embedder
 
     # Closing the window must also end the AI model. A normal exit does that; being killed does not.
@@ -132,6 +139,15 @@ def _serve(options: argparse.Namespace) -> int:
     embedders = load_embedder()
     if not embedders:
         print("Search by words only: the search model is missing. Run: k-ethical setup")
+    return embedders, model
+
+
+def _serve(options: argparse.Namespace) -> int:
+    import uvicorn
+
+    from k_ethical.app import create_app
+
+    embedders, model = _start(options)
     address = f"http://127.0.0.1:{options.port}"
     print(f"k-ethical is running at {address}  (press Ctrl+C to stop)")
     if not options.no_browser:

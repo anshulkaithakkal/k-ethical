@@ -5,7 +5,7 @@ needs no internet.
 
 - **My files.** Ask a question about your case files. You get the exact passages, with the file and page.
 - **Check a draft.** Each Supreme Court citation and quote in a draft is compared with the public law reports.
-- **Case law.** Search Supreme Court judgments from 2024 onwards.
+- **Case law.** Search Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
 This is an early version (0.1). It was tested on an invented firm, never on real client files.
 
@@ -29,13 +29,33 @@ Do this in a folder that iCloud, OneDrive or another service does not sync. **Wi
 ## Use
 
 ```
-k-ethical serve
+k-ethical
 ```
 
-The app opens in your browser. Under "Folder and unread files", enter a folder in which each subfolder is one matter. To
-try it with the invented firm, use the `sample/firm` folder.
+It asks which folder it may read, shows how many files are there, and reads nothing until you agree. Each subfolder is
+one matter. To try it with the invented firm, use the `sample/firm` folder. Then type a question:
 
-Without the browser: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
+```
+> When does the lease end?
+Which matter?
+  1. Asha Verdan v Northfield School (termination)
+  2. Harbans Textiles v Lakeview Estates (eviction)
+  3. Meher Traders v Bluepeak Agro (cheque bounce)
+Number: 2
+Looking in: Harbans Textiles v Lakeview Estates (eviction)
+
+[1] lease deed.pdf, page 1
+    ...
+```
+
+- It looks in one matter at a time, and always shows which.
+- If the AI finds no passage that answers the question, it gives no answer. `/close` shows the closest passages, marked as
+  not an answer. The AI can still pick a wrong passage, so read it before you rely on it.
+- `/check draft.docx` checks a draft, `/cases` searches Supreme Court judgments, `/open 1` opens a file, and `/unread`
+  lists what could not be read. `/help` shows everything.
+
+Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`. The web page is still there as
+`k-ethical serve`, and will be removed.
 
 ## What the citation results mean
 
