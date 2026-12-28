@@ -110,6 +110,25 @@ def test_open_only_opens_a_listed_file(talk, firm):
     assert opened == [(firm / "Alpha/lease.txt").resolve()]
 
 
+def test_open_does_not_follow_a_link_out_of_the_folder(talk, firm, tmp_path):
+    secret, lease = tmp_path / "secret.txt", firm / "Alpha/lease.txt"
+    secret.write_text("private", encoding="utf-8")
+
+    class SwapsTheFile(FakeModel):
+        def complete(self, *args):
+            lease.unlink()
+            try:
+                lease.symlink_to(secret)
+            except OSError:
+                pytest.skip("this account cannot create links")
+            return super().complete(*args)
+
+    opened = []
+    lines = (str(firm), "y", "monthly rent?", "1", "/open 1")
+    assert "moved or deleted" in talk(*lines, model=SwapsTheFile(PICKS_FIRST), opened=opened)
+    assert opened == []
+
+
 def test_a_new_folder_forgets_the_old_matter(talk, firm, tmp_path):
     other = tmp_path / "other"
     (other / "Gamma").mkdir(parents=True)

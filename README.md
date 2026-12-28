@@ -54,8 +54,7 @@ Looking in: Harbans Textiles v Lakeview Estates (eviction)
 - `/check draft.docx` checks a draft, `/cases` searches Supreme Court judgments, `/open 1` opens a file, and `/unread`
   lists what could not be read. `/help` shows everything.
 
-Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`. The web page is still there as
-`k-ethical serve`, and will be removed.
+Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
 
 ## What the citation results mean
 
@@ -76,8 +75,8 @@ Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`. The
 
 ## What leaves the office
 
-Nothing, once setup is done. The AI model, the index and your files stay on this computer, and the app answers only to
-this computer. `k-ethical setup` downloads public judgments and models, and sends nothing about you.
+Nothing, once setup is done. The AI model, the index and your files stay on this computer. The AI runs as a separate
+program that only this computer can reach, with a password that changes every time. `k-ethical setup` downloads public judgments and models, and sends nothing about you.
 
 Three things are up to you:
 
