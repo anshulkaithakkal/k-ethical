@@ -1,10 +1,16 @@
-"""Questions about the invented sample firm, for scripts/evaluate.py.
+"""Questions for scripts/evaluate.py.
 
-PRACTICE was used while the checks were written. HELD_OUT was written before them and first used when
-they were finished, so its score is the fairer one.
+PRACTICE and HELD_OUT are about the invented sample firm. PRACTICE was used while the checks were
+written. HELD_OUT was written before them and first used when they were finished, so its score is the
+fairer one.
+
+LONG is about the public judgments in scripts/long_files.py. It was written and committed before any
+model had seen it, and nothing was changed to do better on it. The answers are plain facts, because
+only for those can code tell whether the right passage was found.
 """
 
 RENT, CHEQUE, SERVICE = "Harbans", "Meher", "Asha"
+TENANCY, CHEQUES, JOBS = "Tenancy", "Cheques", "Service"
 
 # (matter, question, file with the answer, words that the right passage contains)
 ANSWERABLE = {
@@ -41,6 +47,28 @@ ANSWERABLE = {
         (SERVICE, "What subject did she teach?", "appointment letter.pdf", "Mathematics"),
         (SERVICE, "How long was her probation?", "appointment letter.pdf", "one year"),
         (SERVICE, "Which dates did the school say she was absent?", "termination letter.docx", "18 August 2025"),
+    ],
+    "long": [
+        (TENANCY, "What rent did the bank at Connaught Circus pay?", "2026_7_581_604.txt", "Rs.585/-"),
+        (TENANCY, "On what date did Usha Mitra die?", "2024_9_644_667.txt", "3rd November, 2009"),
+        (TENANCY, "On what date did Murlidhar Aggarwal buy the cinema?", "2025_4_1753_1770.txt", "26.03.1962"),
+        (TENANCY, "How much did the cinema tenant say he had spent on the property?", "2025_4_1753_1770.txt", "30,000"),
+        (TENANCY, "What did the municipal council find wrong with the building?", "2024_1_1105_1127.txt", "there are cracks"),
+        (TENANCY, "How late was the school's application to deposit rent?", "2025_9_156_177.txt", "17 days"),
+        (TENANCY, "How much rent does the school say it has paid?", "2025_9_156_177.txt", "2,80,500"),
+        (CHEQUES, "Why did the bank return the cheque to Naresh Potteries?", "2025_1_40_61.txt", "exceeds arrangement"),
+        (CHEQUES, "How much money did Kaveri Plastics demand in its notice?", "2025_9_1210_1228.txt", "2,00,00,000"),
+        (CHEQUES, "What did Sanjabij Tari earn per month?", "2025_9_1515_1538.txt", "2,300"),
+        (CHEQUES, "How much must Kishore Borcar pay in each instalment?", "2025_9_1515_1538.txt", "50,000"),
+        (CHEQUES, "Who did Sharanappa say he had given the cheque to?", "2024_8_121_139.txt", "Mallikarjun"),
+        (CHEQUES, "Which High Court decided the case of Sanjeev Narula?", "2025_4_573_602.txt", "Elkay"),
+        (JOBS, "When did State Bank of India suspend Navin Kumar Sinha?", "2024_11_799_821.txt", "21.08.2009"),
+        (JOBS, "How many of the allegations against the State Bank officer were proved?", "2024_11_799_821.txt", "16 were proved"),
+        (JOBS, "What was the number of the bus in the accident?", "2025_3_100_127.txt", "MH-12-Q-8712"),
+        (JOBS, "What share of his back wages did the bus driver get?", "2025_3_100_127.txt", "75%"),
+        (JOBS, "How much money did the Airports Authority engineer ask the contractor for?", "2025_2_404_423.txt", "Rs.6000/-"),
+        (JOBS, "When did Dr. Srinivasan join the Institute?", "2026_11_540_566.txt", "15th April, 2011"),
+        (JOBS, "By how much did the punishment reduce Virinder Pal Singh's pension?", "2026_4_249_272.txt", "Rs. 302"),
     ],
 }  # fmt: skip
 
@@ -94,6 +122,28 @@ UNANSWERABLE = {
         (SERVICE, "How many days of sick leave was she allowed?"),
         (SERVICE, "When did she complete her probation?"),
         (SERVICE, "Has she found another job?"),
+    ],
+    "long": [
+        (TENANCY, "What is the cinema building worth today?"),
+        (TENANCY, "How many seats does the cinema have?"),
+        (TENANCY, "How many students does the school have?"),
+        (TENANCY, "How much rent did Usha Mitra pay for Room No. 208?"),
+        (TENANCY, "What is the name of the architect who inspected the building in Mahabaleshwar?"),
+        (TENANCY, "How much did the landlords pay for the building in Mahabaleshwar?"),
+        (TENANCY, "What security deposit did the bank at Connaught Circus pay?"),
+        (CHEQUES, "What is the GST number of Aarti Industries?"),
+        (CHEQUES, "How many kilograms of scrap did Aarti Industries buy?"),
+        (CHEQUES, "Which lawyer sent the demand notice for Kaveri Plastics?"),
+        (CHEQUES, "What was the total price of the land in Humayunpur?"),
+        (CHEQUES, "When was Angad arrested?"),
+        (CHEQUES, "What interest did Kishore Borcar agree to pay on the loan?"),
+        (CHEQUES, "On what date did Dattatraya lend the money to Sharanappa?"),
+        (JOBS, "What was the name of the lorry driver?"),
+        (JOBS, "How old was the bus driver when he was dismissed?"),
+        (JOBS, "What salary did the Institute pay Dr. Srinivasan?"),
+        (JOBS, "Who replaced Dr. Srinivasan at the Institute?"),
+        (JOBS, "What was the name of the contractor who paid the Airports Authority engineer?"),
+        (JOBS, "How large was the loan whose end use Virinder Pal Singh did not ensure?"),
     ],
 }
 
