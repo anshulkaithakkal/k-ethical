@@ -8,37 +8,37 @@
       "planted": "quote with no case",
       "right": "Could not check",
       "got": "Could not check",
-      "text": "It is settled that “The High Court placed reliance on the Delhi High Court’s judgment in Flipkart India Private Limited v.”"
+      "text": "It is settled that “In the appeal preferred by appellant Hem Raj before the High Court as stated above, the sentence came to be reduced to 10 years from 12 years of rigorous imprisonment.”"
     },
     {
       "planted": "right, neutral number",
       "right": "Quote found",
       "got": "Quote found",
-      "text": "Reliance is placed on Central Bureau Of Investigation v. Jagat Ram, 2024 INSC 952, where it was held: “However, a mere error, omission or irregularity in sanction is not considered to be fatal unless it has resulted in the failure of justice or has been occasioned thereby.”"
+      "text": "Reliance is placed on Sanjay Colaro v. State Of Karnataka, 2025 INSC 686, where it was held: “However, with regard to the sentence imposed, we deem it appropriate to extend to the appellant the benefit under the Probation of Offenders Act and set aside the sentence by which he has been directed to undergo simple imprisonment for six months.”"
     },
     {
       "planted": "right, neutral number",
       "right": "Quote found",
       "got": "Quote found",
-      "text": "Reliance is placed on Rajiv Ghosh v. Satya Naryan Jaiswal, 2025 INSC 467, where it was held: “The father of the defendant, Late Ranjan Ghosh was a regular tenant under the plaintiff in respect of the suit premises at a monthly rent of Rs.”"
+      "text": "Reliance is placed on Rama Devi v. The State Of Bihar And Others, 2024 INSC 755, where it was held: “Arvind Kumar Singh (PW-7), establish the homicidal death of Brij Bihari Prasad and Lakshmeshwar Sahu due to multiple gunshot injuries resulting in haemorrhage and shock.”"
     },
     {
       "planted": "right, S.C.R. number",
       "right": "Quote found",
       "got": "Quote found",
-      "text": "Reliance is placed on Central Bureau Of Investigation v. Ramesh Chander Diwan, [2025] 4 S.C.R. 1476, where it was held: “The High Court held that even though the respondent had retired from service, the amended provisions of Section 19 of the PC Act would have no retrospective application and, therefore, he was not entitled to derive any benefit of such amendment.”"
+      "text": "Reliance is placed on Central Bureau Of Investigation v. Ashok Sirpal, [2024] 10 S.C.R. 930, where it was held: “A further condition was imposed on the respondent of not leaving the country without prior permission of the Trial Court.”"
     },
     {
       "planted": "right, both numbers",
       "right": "Quote found",
       "got": "Quote found",
-      "text": "Reliance is placed on Kiran Jyot Maini v. Anish Pramod Patel, 2024 INSC 530 : [2024] 7 S.C.R. 942, where it was held: “Both the parties challenged this order through two separate appeals before the Additional Sessions Judge, Gautam Budh Nagar.”"
+      "text": "Reliance is placed on Rohit Jangde v. The State Of Chhattisgarh, 2026 INSC 162 : [2026] 3 S.C.R. 231, where it was held: “And last, the skull and teeth recovered from a canal having tallied with the sample DNA profile of the biological parents of the girl child, establishing death unequivocally.”"
     },
     {
       "planted": "right, no quote",
       "right": "Case found, quote not checked",
       "got": "Case found, quote not checked",
-      "text": "Reliance is placed on Karikho Kri v. Nuney Tayang And Another, 2024 INSC 289."
+      "text": "Reliance is placed on Ankush Vipan Kapoor v. National Investigation Agency, 2024 INSC 986."
     },
     {
       "planted": "right, no quote, older case",
@@ -50,61 +50,61 @@
       "planted": "right, but we do not hold the text",
       "right": "Case found, quote not checked",
       "got": "Case found, quote not checked",
-      "text": "Reliance is placed on Amireddi Rajagopala Rao And Others v. Amireddi Sitharamamma And Others, [1965] 3 S.C.R. 122, where it was held: “However, a mere error, omission or irregularity in sanction is not considered to be fatal unless it has resulted in the failure of justice or has been occasioned thereby.”"
+      "text": "Reliance is placed on Amireddi Rajagopala Rao And Others v. Amireddi Sitharamamma And Others, [1965] 3 S.C.R. 122, where it was held: “However, with regard to the sentence imposed, we deem it appropriate to extend to the appellant the benefit under the Probation of Offenders Act and set aside the sentence by which he has been directed to undergo simple imprisonment for six months.”"
     },
     {
       "planted": "\"...\" hides the word \"not\"",
       "right": "Case found, quote not checked",
       "got": "Case found, quote not checked",
-      "text": "Reliance is placed on Inder Singh v. The State Of Madhya Pradesh, 2025 INSC 382, where it was held: “The Government Departments are under an obligation to exercise due diligence to ensure that their right to initiate legal proceedings is ... extinguished by operation of the law of limitation.”"
+      "text": "Reliance is placed on Bharat Aambale v. The State Of Chhattisgarh, 2025 INSC 78, where it was held: “These issues highlighted the urgent need for a streamlined, legally sanctioned mechanism for the disposal of seized substances while ensuring that such disposal did ... compromise the integrity of the legal process or the evidentiary value of the material in question.”"
     },
     {
       "planted": "one word removed from the quote",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Karikho Kri v. Nuney Tayang And Another, 2024 INSC 289, where it was held: “AR-11-2446; Kinetic Zing Scooty owned by wife of the returned candidate, Smti.”"
+      "text": "Reliance is placed on Ankush Vipan Kapoor v. National Investigation Agency, 2024 INSC 986, where it was held: “During interrogation of the aforesaid accused, name of the petitioner surfaced.”"
     },
     {
       "planted": "\"not\" added to the quote",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Bhupinderpal Singh Gill v. State Of Punjab And Others, 2025 INSC 83, where it was held: “While 1 GoP 2 Civil Surgeon not refuting the charges levelled against him, the appellant cross- examined the two witnesses produced on behalf of the prosecution in support of the charges.”"
+      "text": "Reliance is placed on Rajesh Chaddha v. State Of Uttar Pradesh, 2025 INSC 671, where it was held: “The Appellant and his family purportedly not expelled the Complainant, while she was pregnant.”"
     },
     {
       "planted": "quote from another case",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Inder Singh v. The State Of Madhya Pradesh, 2025 INSC 382, where it was held: “The Inspector PW-1 and the team members intercepted a Toyota Qualis vehicle bearing registration no.”"
+      "text": "Reliance is placed on Bharat Aambale v. The State Of Chhattisgarh, 2025 INSC 78, where it was held: “Seats are allocated both among the unreserved category of students and the reserved category, consisting of candidates belonging to Scheduled Castes, Scheduled Tribes, Other Backward Classes and Economically Weaker Sections.”"
     },
     {
       "planted": "quote from the headnote",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Bernard Francis Joseph Vaz And Others v. Government Of Karnataka And Others, 2025 INSC 3, where it was held: “For payment of compensation, the appellants pleaded to shift the date for considering the market value of land as on the date of the award and not as on the date of the Preliminary Notification.”"
+      "text": "Reliance is placed on Vanshika Yadav v. Union Of India And Others, 2024 INSC 553, where it was held: “Sharyab Ali, Shaurya Lamba, Shiv Bhatnagar, Aditya Mishra, Ashish Kumar Pandey, Yuvraj Nandal, Ms.”"
     },
     {
       "planted": "number of another case",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Bernard Francis Joseph Vaz And Others v. Government Of Karnataka And Others, 2024 INSC 211."
+      "text": "Reliance is placed on Gambhir Singh v. The State Of Uttar Pradesh, 2025 INSC 1101."
     },
     {
       "planted": "two numbers of different cases",
       "right": "Mismatch",
       "got": "Mismatch",
-      "text": "Reliance is placed on Hem Raj v. The State Of Himachal Pradesh, 2026 INSC 332 : [2024] 3 S.C.R. 778."
+      "text": "Reliance is placed on Union Of India v. Pranav Srinivasan, 2024 INSC 792 : [2024] 4 S.C.R. 72."
     },
     {
       "planted": "number that does not exist",
       "right": "Not in our index",
       "got": "Not in our index",
-      "text": "Reliance is placed on International Seaport Dredging Pvt Ltd v. Kamarajar Port Limited, 2024 INSC 99871."
+      "text": "Reliance is placed on Shakuntla Devi v. The State Of Uttar Pradesh, 2024 INSC 99871."
     },
     {
       "planted": "page that does not exist",
       "right": "Not in our index",
       "got": "Not in our index",
-      "text": "Reliance is placed on International Seaport Dredging Pvt Ltd v. Kamarajar Port Limited, [2024] 2 S.C.R. 99871."
+      "text": "Reliance is placed on Shakuntla Devi v. The State Of Uttar Pradesh, [2024] 2 S.C.R. 99871."
     },
     {
       "planted": "invented parties",

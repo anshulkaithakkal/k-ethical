@@ -1,11 +1,10 @@
 {
-  "cases": 38439,
-  "texts": 1966,
-  "judgments_sampled": 300,
-  "true": 882,
-  "true_found": 882,
-  "altered": 882,
+  "cases": 38732,
+  "texts": 2259,
+  "true": 6665,
+  "true_found": 6664,
+  "altered": 6665,
   "altered_accepted": 0,
-  "altered_left_to_a_person": 1,
+  "altered_left_to_a_person": 12,
   "altered_quotes_accepted": []
 }

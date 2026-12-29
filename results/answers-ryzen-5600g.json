@@ -1,0 +1,103 @@
+{
+  "model": "Qwen3-4B-Q4_K_M.gguf",
+  "machine": "Windows AMD64",
+  "practice": {
+    "no_answer_in_the_files": 20,
+    "wrong_answers": 0,
+    "answer_in_the_files": 20,
+    "right": 20,
+    "only_other_passages": 0,
+    "median_seconds": 10.9,
+    "slowest_seconds": 25.9,
+    "wrong": [],
+    "missed": [],
+    "follow_ups": {
+      "asked": 4,
+      "right": 3,
+      "asked_back": 1,
+      "no_answer": 0,
+      "other_passage": []
+    }
+  },
+  "held_out": {
+    "no_answer_in_the_files": 25,
+    "wrong_answers": 3,
+    "answer_in_the_files": 10,
+    "right": 10,
+    "only_other_passages": 0,
+    "median_seconds": 10.5,
+    "slowest_seconds": 22.4,
+    "wrong": [
+      {
+        "question": "On what date did the client receive the notice to quit?",
+        "offered": [
+          "Harbans Textiles v Lakeview Estates (eviction)/notice to quit.docx, paragraphs 1-5"
+        ]
+      },
+      {
+        "question": "Did the management approve her maternity leave?",
+        "offered": [
+          "Asha Verdan v Northfield School (termination)/emails with principal.txt, text"
+        ]
+      },
+      {
+        "question": "What salary was she getting when her job ended?",
+        "offered": [
+          "Asha Verdan v Northfield School (termination)/appointment letter.pdf, page 1"
+        ]
+      }
+    ],
+    "missed": [],
+    "follow_ups": {
+      "asked": 10,
+      "right": 9,
+      "asked_back": 0,
+      "no_answer": 1,
+      "other_passage": []
+    }
+  },
+  "long": {
+    "no_answer_in_the_files": 20,
+    "wrong_answers": 3,
+    "answer_in_the_files": 20,
+    "right": 14,
+    "only_other_passages": 2,
+    "median_seconds": 26.8,
+    "slowest_seconds": 46.6,
+    "wrong": [
+      {
+        "question": "What was the total price of the land in Humayunpur?",
+        "offered": [
+          "Cheques/2025_9_1210_1228.txt, text"
+        ]
+      },
+      {
+        "question": "On what date did Dattatraya lend the money to Sharanappa?",
+        "offered": [
+          "Cheques/2024_8_121_139.txt, text"
+        ]
+      },
+      {
+        "question": "How large was the loan whose end use Virinder Pal Singh did not ensure?",
+        "offered": [
+          "Service/2026_4_249_272.txt, text"
+        ]
+      }
+    ],
+    "missed": [
+      "How late was the school's application to deposit rent?",
+      "How much money did Kaveri Plastics demand in its notice?",
+      "What did Sanjabij Tari earn per month?",
+      "How much must Kishore Borcar pay in each instalment?",
+      "Who did Sharanappa say he had given the cheque to?",
+      "By how much did the punishment reduce Virinder Pal Singh's pension?"
+    ],
+    "follow_ups": {
+      "asked": 0,
+      "right": 0,
+      "asked_back": 0,
+      "no_answer": 0,
+      "other_passage": []
+    }
+  }
+}

@@ -54,6 +54,11 @@ def body(judgment: Judgment) -> str:
     return judgment.text[judgment.start : judgment.end]
 
 
+def only_words(text: str) -> str:
+    """Capitals and punctuation do not count, because they do not count for the check either."""
+    return " ".join(re.findall(r"\w+", text.lower()))
+
+
 def plant(cases: Cases) -> list[tuple[str, str, Result]]:
     """(what was done, the paragraph, the right result)"""
     held = pick_cases(cases, True, 14)
@@ -75,7 +80,7 @@ def plant(cases: Cases) -> list[tuple[str, str, Result]]:
         (s, c)
         for c, j in held[6:]
         for s in sentences(j.text[: j.start])
-        if s not in " ".join(body(j).split())
+        if only_words(s) not in only_words(body(j))
     )
 
     def cite(c: Case, number: str | None = None, said: str | None = None) -> str:
