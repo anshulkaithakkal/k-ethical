@@ -7,11 +7,24 @@ needs no internet.
 - **Check a draft.** Each Supreme Court citation and quote in a draft is compared with the public law reports.
 - **Case law.** Search Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
-**This is an early version (0.1).** It was tested on an invented firm and on public judgments, never on real client files. In
+**This is an early version (0.2).** It was tested on an invented firm and on public judgments, never on real client files. In
 long files it missed about one answer in three, about one in four passages that it offered was wrong, and an answer took about
 half a minute on the processor alone. Try it with copies of closed matters, and check every answer.
 
 ## Install
+
+### Windows
+
+You need Windows 11, 8 GB of memory and about 5 GB of free disk space. You do not need Python, a graphics card or an
+administrator. Use a folder that OneDrive or another service does not sync.
+
+1. Download `k-ethical-0.2.0-windows.zip` from [release 0.2.0](https://github.com/anshulkaithakkal/k-ethical/releases/tag/v0.2.0).
+2. Right-click the file, choose **Properties**, tick **Unblock**, and press OK. Without this, Windows may warn about a file
+   from the internet, because the app is not signed yet. Then right-click it again and choose **Extract All**.
+3. In the new folder, open the folder inside it and double-click `k-ethical`. Windows may show it as `k-ethical.cmd`. Answer
+   `y` when it offers to download what is missing. That is 3.2 GB, and it took 15 minutes on one fast connection.
+
+### Mac, or from the source code
 
 You need Python 3.11 to 3.14, about 5 GB of free disk space and 8 GB of memory. Python 3.15 does not work yet, and on an
 Intel Mac or macOS 13 use 3.11. A graphics card is not needed. The AI runs in
@@ -159,6 +172,13 @@ the passage that it summarised.
 - Only citations in common formats are recognised, so a citation that is not in the list was not checked. The same goes for
   quotes of one or two words. Other quotes that cannot be matched to a case are listed as not checked.
 - Names are compared by spelling. A real case can come out as a mismatch if the public data spells a party differently.
+
+## Licence
+
+[GNU AGPL, version 3](LICENSE), with [one extra permission](LICENSE-EXCEPTION.md) for the Microsoft files in the Windows
+download. You may use, change and pass on the app. If you pass on a changed version, or let others use one over a network, you
+must give them its source code under the same licence. The programs inside the download have their own licences, listed in its
+`packages.txt`.
 
 ## Development
 
