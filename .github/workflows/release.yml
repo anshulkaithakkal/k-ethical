@@ -1,0 +1,64 @@
+name: Release
+
+# After every merge: if the version in pyproject.toml is not published yet, build the Windows download
+# and put it in a draft release. Only a person can publish the draft.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  draft:
+    name: Draft release
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Look for a release of this version
+        id: release
+        run: |
+          tag="v$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          draft=$(gh release list --limit 100 --json tagName,isDraft --jq ".[] | select(.tagName == \"$tag\") | .isDraft")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "draft=${draft:-none}" >> "$GITHUB_OUTPUT"
+      - name: Build the Windows download and take the text from the changelog
+        if: steps.release.outputs.draft != 'false'
+        run: |
+          python scripts/make_windows_zip.py dist
+          python scripts/release_notes.py > notes.md
+      - name: Make the draft
+        if: steps.release.outputs.draft == 'none'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh release create "$TAG" dist/*.zip --draft --prerelease --target "$GITHUB_SHA" --title "k-ethical ${TAG#v}" --notes-file notes.md
+      # This replaces the text of the draft, so changes to it belong in CHANGELOG.md.
+      - name: Bring an unpublished draft up to date
+        if: steps.release.outputs.draft == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          # It can have been published while the download was built. Then it stays as it is.
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != true ]; then
+            echo "$TAG is not a draft any more"
+            exit 0
+          fi
+          gh release upload "$TAG" dist/*.zip --clobber
+          gh release edit "$TAG" --target "$GITHUB_SHA" --notes-file notes.md

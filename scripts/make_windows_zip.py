@@ -65,6 +65,8 @@ def main() -> None:
             for path in packages.glob(pattern):
                 shutil.rmtree(path) if path.is_dir() else path.unlink()
         shutil.copytree(ROOT / "sample" / "firm", folder / "invented firm")
+        for file in ("LICENSE", "LICENSE-EXCEPTION.md"):
+            shutil.copy(ROOT / file, folder)
         (folder / "k-ethical.cmd").write_text(START, encoding="ascii", newline="\r\n")
         (folder / "packages.txt").write_text(licences(packages), encoding="utf-8")
         check_runtime(app)
@@ -124,7 +126,7 @@ def check_runtime(app: Path) -> None:
 
 def licences(packages: Path) -> str:
     """The packages inside, for people who want to check them. Their full licences are in `app`."""
-    lines = [f"Python {PYTHON}: PSF-2.0"]
+    lines = ["k-ethical: AGPL-3.0-only, see LICENSE", f"Python {PYTHON}: PSF-2.0"]
     for file in sorted(packages.glob("*.dist-info/METADATA")):
         about = message_from_string(file.read_text("utf-8"))
         kinds = [c.rpartition(" :: ")[2] for c in about.get_all("Classifier", []) if "License" in c]
