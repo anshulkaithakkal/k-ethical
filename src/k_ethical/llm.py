@@ -99,6 +99,9 @@ def start(program: str, model_file: Path, wait: float = 120) -> LocalModel:
             *("--model", str(model_file)),
             *("--host", HOST, "--port", str(port)),
             *("--ctx-size", str(CONTEXT_TOKENS), "--parallel", "1"),
+            # An office PC has 8 GB of memory. By default the server keeps a second copy of the model,
+            # which costs 1.8 GB and was not faster, and up to 8 GB of earlier prompts.
+            *("--no-repack", "--cache-ram", "512"),
             "--offline",
         ],
         env={**os.environ, "LLAMA_API_KEY": key},
@@ -109,7 +112,10 @@ def start(program: str, model_file: Path, wait: float = 120) -> LocalModel:
     model, deadline = LocalModel(port, key), time.monotonic() + wait
     while not model.ready():
         if process.poll() is not None:
-            raise ModelError(f"the local model could not start (exit code {process.returncode})")
+            raise ModelError(
+                f"the local model could not start (exit code {process.returncode})."
+                " If you installed llama.cpp yourself, update it"
+            )
         if time.monotonic() > deadline:
             process.terminate()
             raise ModelError("the local model took too long to start")

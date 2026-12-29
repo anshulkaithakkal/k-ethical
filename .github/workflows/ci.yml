@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Only expected files are in the repository
         run: |
-          expected='^(\.github/workflows/[^/]+\.yml|\.gitignore|README\.md|pyproject\.toml|(src|tests|scripts|results|sample)/.+)$'
+          expected='^(\.github/workflows/[^/]+\.yml|\.git(ignore|attributes)|README\.md|pyproject\.toml|(src|tests|scripts|results|sample)/.+)$'
           private='\.(db|gguf|env|key|pem|swp)$|/\.[^/]+$'
           unexpected=$( (git ls-files | grep -vE "$expected"; git ls-files | grep -E "$private") | sort -u || true)
           if [ -n "$unexpected" ]; then

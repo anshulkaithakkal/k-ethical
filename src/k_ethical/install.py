@@ -6,10 +6,12 @@ This is the only module that uses the internet. It sends nothing about the firm.
 import hashlib
 import json
 import os
+import shutil
 import ssl
 import tarfile
 import tempfile
 import urllib.request
+import zipfile
 from collections.abc import Callable, Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -28,27 +30,40 @@ from k_ethical.store import Store
 BUCKET = "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com"
 FIRST_YEAR = 1950
 FIRST_TEXT_YEAR = 2024
+WINDOWS = os.name == "nt"
+SYSTEM_FOLDER = Path(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32")
 Say = Callable[[str], None]
 
 
 @dataclass(frozen=True)
-class ModelFile:
+class PinnedFile:
+    """One version with its checksum, so that every firm runs the file that was tested."""
+
     name: str
     url: str
     sha256: str
 
 
-# Pinned to one revision and checksum, so that every firm runs the file that was tested. Apache-2.0.
-LANGUAGE_MODEL = ModelFile(
+# Apache-2.0.
+LANGUAGE_MODEL = PinnedFile(
     "Qwen3-4B-Q4_K_M.gguf",
     "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/"
     "bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
     "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
 )
 
+# llama.cpp, MIT. This build uses only the processor, so it runs on an office PC without a graphics card.
+LLAMA_WINDOWS = PinnedFile(
+    "llama-b13793-bin-win-cpu-x64.zip",
+    "https://github.com/ggml-org/llama.cpp/releases/download/b13793/llama-b13793-bin-win-cpu-x64.zip",
+    "e99a7a8c4a5e202fc4e6f50c5aee971fbec8d798e76e8627b721b955b195ed08",
+)
+
 
 def setup(say: Say = print, with_ai: bool = True) -> None:
     """Download whatever is missing. Safe to run again after an interruption."""
+    if problem := missing_runtime():
+        raise OSError(problem)
     if settings.cases_db().exists():
         say("Supreme Court data: already here")
     else:
@@ -56,12 +71,46 @@ def setup(say: Say = print, with_ai: bool = True) -> None:
     say("Search model (about 70 MB)")
     load_embedder(download=True)
     if with_ai:
+        if WINDOWS:
+            install_llama(say)
         path = settings.models_dir() / LANGUAGE_MODEL.name
         if path.exists():
             say("Language model: already here")
         else:
             say("Language model (2.5 GB)")
             download(LANGUAGE_MODEL.url, path, say, LANGUAGE_MODEL.sha256)
+
+
+def missing_runtime() -> str | None:
+    """What to tell the user if Windows lacks Microsoft's C++ runtime. Both AI programs need it."""
+    # Python brings some of these files for itself, but llama.cpp only finds those of the system.
+    needed = ("msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+    if not WINDOWS or all((SYSTEM_FOLDER / name).exists() for name in needed):
+        return None
+    return "Microsoft's C++ runtime is missing. Run: winget install Microsoft.VCRedist.2015+.x64"
+
+
+def install_llama(say: Say) -> None:
+    """Unpack the local AI program into the app's own folder, where `llm.find_server` looks first.
+
+    One that the user installed is left alone, because it may be made for their graphics card.
+    """
+    folder = settings.home() / "llama.cpp" / LLAMA_WINDOWS.name.removesuffix(".zip")
+    archive = settings.home() / LLAMA_WINDOWS.name
+    if (folder / "llama-server.exe").exists() and not archive.exists():
+        say("Local AI program: already here")
+        return
+    if not archive.exists() and (installed := shutil.which("llama-server")):
+        say(f"Local AI program: using {installed}")
+        return
+    if archive.exists() and not _has_checksum(archive, LLAMA_WINDOWS.sha256):
+        archive.unlink()  # damaged on this computer, so it is downloaded again
+    if not archive.exists():
+        say("Local AI program (27 MB)")
+        download(LLAMA_WINDOWS.url, archive, sha256=LLAMA_WINDOWS.sha256)
+    with zipfile.ZipFile(archive) as files:
+        files.extractall(folder)
+    archive.unlink()  # last, so that the next setup notices an interruption and unpacks again
 
 
 def build_cases(say: Say) -> None:
@@ -157,9 +206,12 @@ def download(url: str, target: Path, say: Say | None = None, sha256: str | None 
                     reported = done
     if done < total:
         raise OSError(f"the download of {target.name} stopped early; run setup again")
-    if sha256:
-        with part.open("rb") as file:
-            if hashlib.file_digest(file, "sha256").hexdigest() != sha256:
-                part.unlink()
-                raise OSError(f"{target.name} is not the expected file; run setup again")
+    if sha256 and not _has_checksum(part, sha256):
+        part.unlink()
+        raise OSError(f"{target.name} is not the expected file; run setup again")
     part.replace(target)
+
+
+def _has_checksum(file: Path, sha256: str) -> bool:
+    with file.open("rb") as content:
+        return hashlib.file_digest(content, "sha256").hexdigest() == sha256

@@ -7,12 +7,13 @@ name = "k-ethical"
 version = "0.1.0"
 description = "Private, office-only search and citation checking for Indian law firms"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"
 authors = [{ name = "Anshul Kaithakkal" }]
 dependencies = [
     "certifi",
-    "fastembed>=0.7",
+    "fastembed>=0.10",
     "numpy>=1.26",
+    "onnxruntime",
     "pyarrow>=17",
     "pypdf>=5",
     "python-docx>=1.1",

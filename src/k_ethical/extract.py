@@ -4,6 +4,7 @@ Anything that cannot be read is reported in `problems`. A lawyer who searches an
 must be able to tell "it is not there" from "we could not read it".
 """
 
+import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,6 +12,9 @@ from xml.etree import ElementTree
 
 import docx
 import pypdf
+
+# pypdf remarks on small damage that it repairs itself. `problems` says what could not be read.
+logging.getLogger("pypdf").setLevel(logging.CRITICAL)
 
 SUPPORTED = frozenset({".pdf", ".docx", ".txt", ".md"})
 MIN_PAGE_CHARS = 20

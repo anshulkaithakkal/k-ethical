@@ -11,20 +11,23 @@ This is an early version (0.1). It was tested on an invented firm, never on real
 
 ## Install
 
-You need Python 3.11 or newer, [llama.cpp](https://github.com/ggml-org/llama.cpp), about 5 GB of free disk space and
-8 GB of memory.
+You need Python 3.11 to 3.14, about 5 GB of free disk space and 8 GB of memory. Python 3.15 does not work yet, and on an
+Intel Mac or macOS 13 use 3.11. A graphics card is not needed. The AI runs in
+[llama.cpp](https://github.com/ggml-org/llama.cpp), which setup installs on Windows if it is not there yet. In step 4, use the
+number of your Python version.
 
 | | Windows | Mac |
 |---|---|---|
-| 1. Local AI program | `winget install llama.cpp` | `brew install llama.cpp` |
+| 1. Local AI program | comes with step 7 | `brew install llama.cpp` |
 | 2. Get the code | `git clone https://github.com/anshulkaithakkal/k-ethical.git` | the same |
 | 3. Go into the folder | `cd k-ethical` | the same |
-| 4. Python environment | `py -3.11 -m venv .venv` | `python3.11 -m venv .venv` |
+| 4. Python environment | `py -3.14 -m venv .venv` | `python3.11 -m venv .venv` |
 | 5. Switch it on | `.venv\Scripts\activate` | `source .venv/bin/activate` |
 | 6. Install | `pip install -e .` | the same |
 | 7. Download data and models | `k-ethical setup` | the same |
 
-Do this in a folder that iCloud, OneDrive or another service does not sync. **Windows has not been tested yet.**
+Do this in a folder that iCloud, OneDrive or another service does not sync. On Windows this was tried on one computer, with
+Windows 11. If Microsoft's C++ runtime is missing there, setup says how to install it.
 
 ## Use
 
@@ -84,7 +87,12 @@ Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
 ## What leaves the office
 
 Nothing, once setup is done. The AI model, the index and your files stay on this computer. The AI runs as a separate
-program that only this computer can reach, with a password that changes every time. `k-ethical setup` downloads public judgments and models, and sends nothing about you.
+program that only this computer can reach, with a password that changes every time. `k-ethical setup` downloads public
+judgments and models, and sends nothing about you.
+
+ONNX Runtime, which runs the search model, normally reports its use to Microsoft. k-ethical switches that off. On Windows,
+ONNX Runtime can still give Windows itself some messages about its use. Whether Windows passes them on depends on your
+Windows privacy settings.
 
 Three things are up to you:
 
