@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -36,6 +37,7 @@ def downloads(monkeypatch, tmp_path):
     monkeypatch.setattr(install, "download", download)
     monkeypatch.setattr(install, "LLAMA_WINDOWS", replace(install.LLAMA_WINDOWS, sha256=checksum))
     monkeypatch.setattr(install.shutil, "which", lambda name: None)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python" / "python.exe"))
     return asked
 
 
@@ -46,6 +48,7 @@ def no_runtime(monkeypatch, tmp_path):
     folder.mkdir()
     monkeypatch.setattr(install, "WINDOWS", True)
     monkeypatch.setattr(install, "SYSTEM_FOLDER", folder)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python" / "python.exe"))
     return folder
 
 
@@ -101,7 +104,7 @@ def test_a_program_that_the_user_installed_is_left_alone(downloads, monkeypatch)
 
 
 def test_a_half_unpacked_program_is_finished_even_if_there_is_another(downloads, monkeypatch):
-    folder = settings.home() / "llama.cpp" / install.LLAMA_WINDOWS.name.removesuffix(".zip")
+    folder = install._llama_folder()
     folder.mkdir(parents=True)
     (folder / "llama-server.exe").touch()
     (settings.home() / install.LLAMA_WINDOWS.name).touch()
@@ -110,12 +113,31 @@ def test_a_half_unpacked_program_is_finished_even_if_there_is_another(downloads,
     assert (folder / "ggml.dll").exists()
 
 
+def test_the_ai_program_gets_the_runtime_of_the_windows_download(downloads, monkeypatch, tmp_path):
+    install.install_llama(quiet)
+    folder = install._llama_folder()
+    assert not (folder / "msvcp140.dll").exists()  # an ordinary Python does not bring it
+    shutil.rmtree(folder)
+    for name in (
+        "python.exe",
+        "msvcp140.dll",
+        "msvcp140_1.dll",
+        "vcruntime140_1.dll",
+        "python3.dll",
+    ):
+        (tmp_path / name).write_text(name)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python.exe"))
+    install.install_llama(quiet)
+    copied = {file.name for file in folder.iterdir()} & {file.name for file in tmp_path.iterdir()}
+    assert copied == {"msvcp140.dll", "msvcp140_1.dll", "vcruntime140_1.dll"}
+
+
 @pytest.mark.parametrize("windows", [True, False])
 def test_only_windows_gets_the_program_from_setup(downloads, monkeypatch, windows):
     monkeypatch.setattr(install, "WINDOWS", windows)
     monkeypatch.setattr(install, "missing_runtime", lambda: None)
     monkeypatch.setattr(install, "build_cases", quiet)
-    monkeypatch.setattr(install, "load_embedder", lambda download: None)
+    monkeypatch.setattr(install, "load_embedder", lambda download=False: None)
     install.setup(quiet)
     asked = [url for url, _ in downloads]
     assert asked == [install.LLAMA_WINDOWS.url] * windows + [install.LANGUAGE_MODEL.url]
@@ -125,6 +147,35 @@ def test_setup_stops_before_the_downloads_without_the_runtime(downloads, no_runt
     with pytest.raises(OSError, match=re.escape(RUNTIME)):
         install.setup(quiet)
     assert downloads == []
+
+
+def test_setup_stops_before_the_downloads_without_room_on_the_disk(downloads, monkeypatch):
+    monkeypatch.setattr(install, "missing_runtime", lambda: None)
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: SimpleNamespace(free=2e9))
+    with pytest.raises(OSError, match=r"needs 4\.\d GB of free disk space, and there is 2\.0 GB"):
+        install.setup(quiet)
+    assert downloads == []
+
+
+def test_what_is_already_downloaded_needs_no_room_on_the_disk(tmp_path):
+    before = sum(install.missing().values())
+    with install._unfinished(settings.models_dir() / install.LANGUAGE_MODEL.name).open(
+        "wb"
+    ) as part:
+        part.truncate(1_000_000)
+    assert before - sum(install.missing().values()) == pytest.approx(0.001)
+
+
+def test_only_what_is_missing_is_announced(downloads, monkeypatch):
+    monkeypatch.setattr(install, "WINDOWS", True)
+    assert len(install.missing()) == 4
+    assert len(install.missing(with_ai=False)) == 2
+    monkeypatch.setattr(install, "load_embedder", lambda: "a model")
+    settings.cases_db().touch()
+    (settings.models_dir() / install.LANGUAGE_MODEL.name).touch()
+    assert list(install.missing()) == ["the program that runs it"]
+    install.install_llama(quiet)
+    assert install.missing() == {}
 
 
 def test_the_app_names_the_missing_runtime_and_not_the_model(no_runtime, monkeypatch, capsys):
@@ -140,6 +191,14 @@ def test_an_old_runtime_is_not_enough(no_runtime):
         (no_runtime / name).touch()
     assert RUNTIME in install.missing_runtime()
     (no_runtime / "vcruntime140_1.dll").touch()
+    assert install.missing_runtime() is None
+
+
+def test_the_runtime_of_the_windows_download_is_enough(no_runtime, monkeypatch, tmp_path):
+    for name in ("msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll"):
+        (tmp_path / name).touch()
+    assert install.missing_runtime()
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "python.exe"))
     assert install.missing_runtime() is None
 
 

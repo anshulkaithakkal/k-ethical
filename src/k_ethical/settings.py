@@ -6,12 +6,14 @@ from pathlib import Path
 # Read by libraries at import time, so this module is imported before them.
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("DO_NOT_TRACK", "1")
+os.environ.setdefault("HF_HUB_VERBOSITY", "error")
 # ONNX Runtime runs the search model, and reports its use to Microsoft unless this is set. It is always
 # set here, because nothing may leave the office, whatever another package or this computer prefers.
 # The Windows version ignores it, so search.py also switches the reports off itself.
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+GET_IT = "Start k-ethical again and say yes to the download."  # when a model or the data is missing
 
 
 def home() -> Path:
@@ -29,6 +31,12 @@ def firm_db() -> Path:
 
 def cases_db() -> Path:
     return home() / "cases.db"
+
+
+def sample() -> Path | None:
+    """The invented firm that comes with the Windows download, for trying the app out."""
+    folder = Path(os.environ.get("K_ETHICAL_SAMPLE") or "nowhere")
+    return folder if folder.is_dir() else None
 
 
 def models_dir() -> Path:

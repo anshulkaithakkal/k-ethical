@@ -114,12 +114,19 @@ class Chat:
 
     def _choose_folder(self) -> None:
         """Nothing is read before the user has seen what it is and agreed."""
+        sample = None if self.store.root() else settings.sample()
+        question = "Which folder may I read? Each subfolder is one matter. Drag it into this window"
+        question += (
+            ", or press Enter to try an invented firm.\n> " if sample else ", or type it.\n> "
+        )
         while True:
-            answer = self.read("Which folder may I read? Each subfolder is one matter.\n> ")
+            answer = self.read(question)
             if not answer.strip():
                 if self.store.root():
                     return
-                continue
+                if not sample:
+                    continue
+                answer = str(sample)
             folder = to_path(answer).resolve()
             if not folder.is_dir():
                 self.write("There is no such folder.")
@@ -327,10 +334,14 @@ class Chat:
                 )
 
     def _yes(self, question: str) -> bool:
-        while True:
-            answer = self.read(f"{question} (y/n) ").strip().lower()
-            if answer in ("y", "yes", "n", "no"):
-                return answer[0] == "y"
+        return yes(question, self.read)
+
+
+def yes(question: str, read: Callable[[str], str]) -> bool:
+    while True:
+        answer = read(f"{question} (y/n) ").strip().lower()
+        if answer in ("y", "yes", "n", "no"):
+            return answer[0] == "y"
 
 
 def to_path(text: str) -> Path:
@@ -349,7 +360,7 @@ def _place(passage: Passage) -> str:
 
 def _cases_db() -> Path:
     if not settings.cases_db().exists():
-        raise OSError("the Supreme Court data is missing. Run: k-ethical setup")
+        raise OSError(f"the Supreme Court data is missing. {settings.GET_IT}")
     return settings.cases_db()
 
 

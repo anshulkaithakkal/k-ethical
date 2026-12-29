@@ -4,26 +4,34 @@ This is the only module that uses the internet. It sends nothing about the firm.
 """
 
 import hashlib
+import http.client
 import json
 import os
 import shutil
 import ssl
+import sys
 import tarfile
 import tempfile
+import time
 import urllib.request
 import zipfile
+from collections import deque
 from collections.abc import Callable, Iterator
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
+from functools import cache
+from itertools import islice
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 import certifi
 import pyarrow.parquet as pq
 
 from k_ethical import settings
 from k_ethical.cases import Cases, read_judgment
+from k_ethical.llm import find_server
 from k_ethical.search import load_embedder
 from k_ethical.store import Store
 
@@ -32,6 +40,10 @@ FIRST_YEAR = 1950
 FIRST_TEXT_YEAR = 2024
 WINDOWS = os.name == "nt"
 SYSTEM_FOLDER = Path(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32")
+CONNECTIONS = 8  # one connection to a server far away is slow, even where the internet is fast
+BLOCK = 8 << 20  # bytes that one request asks for
+ATTEMPTS = 4
+SPARE = 1.0  # GB that must stay free on the disk, also for unpacking
 Say = Callable[[str], None]
 
 
@@ -64,6 +76,10 @@ def setup(say: Say = print, with_ai: bool = True) -> None:
     """Download whatever is missing. Safe to run again after an interruption."""
     if problem := missing_runtime():
         raise OSError(problem)
+    parts = missing(with_ai)
+    needed, free = sum(parts.values()) + SPARE, shutil.disk_usage(settings.home()).free / 1e9
+    if parts and free < needed:
+        raise OSError(f"setup needs {needed:.1f} GB of free disk space, and there is {free:.1f} GB")
     if settings.cases_db().exists():
         say("Supreme Court data: already here")
     else:
@@ -81,22 +97,45 @@ def setup(say: Say = print, with_ai: bool = True) -> None:
             download(LANGUAGE_MODEL.url, path, say, LANGUAGE_MODEL.sha256)
 
 
+def missing(with_ai: bool = True) -> dict[str, float]:
+    """What setup still has to download, and how large each part is in GB."""
+    parts = {}
+    if not settings.cases_db().exists():
+        parts["the public Supreme Court data"] = 0.6
+    if not load_embedder():
+        parts["the search model"] = 0.1
+    model = settings.models_dir() / LANGUAGE_MODEL.name
+    if with_ai and not model.exists():
+        begun = _unfinished(model)
+        done = begun.stat().st_size / 1e9 if begun.exists() else 0
+        parts["the language model"] = max(0, 2.5 - done)
+    if with_ai and WINDOWS and not find_server(settings.home()):
+        parts["the program that runs it"] = 0.03
+    return parts
+
+
 def missing_runtime() -> str | None:
     """What to tell the user if Windows lacks Microsoft's C++ runtime. Both AI programs need it."""
-    # Python brings some of these files for itself, but llama.cpp only finds those of the system.
+    # Python brings some of these files for itself, but llama.cpp only finds those of the system,
+    # or those that install_llama copies from the Windows download.
     needed = ("msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll")
-    if not WINDOWS or all((SYSTEM_FOLDER / name).exists() for name in needed):
+    folders = (SYSTEM_FOLDER, Path(sys.executable).parent)
+    if not WINDOWS or any(all((folder / name).exists() for name in needed) for folder in folders):
         return None
     return "Microsoft's C++ runtime is missing. Run: winget install Microsoft.VCRedist.2015+.x64"
 
 
+def _llama_folder() -> Path:
+    """Inside the app's own folder, where `llm.find_server` looks first."""
+    return settings.home() / "llama.cpp" / LLAMA_WINDOWS.name.removesuffix(".zip")
+
+
 def install_llama(say: Say) -> None:
-    """Unpack the local AI program into the app's own folder, where `llm.find_server` looks first.
+    """Unpack the local AI program into the app's own folder.
 
     One that the user installed is left alone, because it may be made for their graphics card.
     """
-    folder = settings.home() / "llama.cpp" / LLAMA_WINDOWS.name.removesuffix(".zip")
-    archive = settings.home() / LLAMA_WINDOWS.name
+    folder, archive = _llama_folder(), settings.home() / LLAMA_WINDOWS.name
     if (folder / "llama-server.exe").exists() and not archive.exists():
         say("Local AI program: already here")
         return
@@ -110,6 +149,11 @@ def install_llama(say: Say) -> None:
         download(LLAMA_WINDOWS.url, archive, sha256=LLAMA_WINDOWS.sha256)
     with zipfile.ZipFile(archive) as files:
         files.extractall(folder)
+    python = Path(sys.executable).parent
+    if (python / "msvcp140.dll").exists():
+        # The Windows download brings Microsoft's C++ runtime. A program looks for it in its own folder.
+        for dll in (*python.glob("msvcp140*.dll"), *python.glob("vcruntime140*.dll")):
+            shutil.copy(dll, folder)
     archive.unlink()  # last, so that the next setup notices an interruption and unpacks again
 
 
@@ -122,16 +166,11 @@ def build_cases(say: Say) -> None:
     with tempfile.TemporaryDirectory(dir=settings.home()) as name, Store(unfinished) as store:
         folder, cases = Path(name), Cases(store)
         say("Supreme Court case list, 1950 to today (about 50 MB)")
-        for year in range(FIRST_YEAR, this_year + 1):
-            file = folder / "metadata.parquet"
-            try:
-                download(f"{BUCKET}/metadata/parquet/year={year}/metadata.parquet", file)
-            except HTTPError as error:
-                if year == this_year and error.code in (403, 404):
-                    continue  # nothing published yet this year
-                raise
-            cases.add_metadata(pq.read_table(file).to_pylist())
-            file.unlink()
+        with ThreadPoolExecutor(CONNECTIONS) as pool:
+            years = range(FIRST_YEAR, this_year + 1)
+            for file in pool.map(lambda year: _case_list(year, folder), years):
+                if file:
+                    cases.add_metadata(pq.read_table(file).to_pylist())
         for year in range(FIRST_TEXT_YEAR, this_year + 1):
             say(f"Supreme Court judgments of {year}")
             for archive in _archives(year, folder, say):
@@ -145,8 +184,18 @@ def build_cases(say: Say) -> None:
     say(f"  {coverage['cases']:,} cases, {coverage['texts']:,} with full text")
 
 
-def _archives(year: int, folder: Path, say: Say) -> Iterator[Path]:
+def _case_list(year: int, folder: Path) -> Path | None:
+    file = folder / f"{year}.parquet"
+    try:
+        download(f"{BUCKET}/metadata/parquet/year={year}/metadata.parquet", file)
+    except HTTPError as error:
+        if year == date.today().year and error.code in (403, 404):
+            return None  # nothing published yet this year
+        raise
+    return file
 
+
+def _archives(year: int, folder: Path, say: Say) -> Iterator[Path]:
     index = folder / "index.json"
     try:
         download(f"{BUCKET}/data/tar/year={year}/english/english.index.json", index)
@@ -188,30 +237,82 @@ def _read(item: tuple[str, bytes]) -> tuple[str, list[str] | None, int | None]:
 
 
 def download(url: str, target: Path, say: Say | None = None, sha256: str | None = None) -> None:
-    """Download a file. It gets its final name only when it is complete and has the right checksum."""
-    part = target.with_name(target.name + ".part")
-    done = part.stat().st_size if sha256 and part.exists() else 0
-    request = urllib.request.Request(url, headers={"Range": f"bytes={done}-"} if done else {})
-    context = ssl.create_default_context(cafile=certifi.where())
-    with urllib.request.urlopen(request, context=context, timeout=60) as response:
-        if done and response.status != 206:
-            done = 0
-        total, reported = done + int(response.headers.get("Content-Length") or 0), done
-        with part.open("ab" if done else "wb") as file:
-            while block := response.read(1 << 20):
-                file.write(block)
-                done += len(block)
-                if say and done - reported >= 250_000_000:
-                    say(f"  {done / 1e9:.1f} of {total / 1e9:.1f} GB")
-                    reported = done
-    if done < total:
-        raise OSError(f"the download of {target.name} stopped early; run setup again")
+    """Download a file. It gets its final name only when it is complete and has the right checksum.
+
+    Several connections fetch one block each. The blocks are written in order, so an unfinished file
+    is always a correct beginning, and a file with a checksum is continued from there.
+    """
+    part = _unfinished(target)
+    before = part.stat().st_size if sha256 and part.exists() else 0
+    before = max(0, before - 1)  # one byte again, because a server refuses to start after the last
+    data, total = _block(url, before)
+    began, done, told = time.monotonic(), before, 10 * before // total
+    pool = ThreadPoolExecutor(CONNECTIONS)
+    try:
+        with part.open("r+b" if before else "wb") as file:
+            file.seek(before)
+            starts = iter(range(before + len(data), total, BLOCK))
+            coming = deque(pool.submit(_block, url, start) for start in islice(starts, CONNECTIONS))
+            while data:
+                file.write(data)
+                done += len(data)
+                if say and total > BLOCK and 10 * done // total > told:
+                    told = 10 * done // total
+                    left = (total - done) * (time.monotonic() - began) / (done - before)
+                    size = f"{total / 1e9:.1f} GB" if total >= 1e9 else f"{total / 1e6:.0f} MB"
+                    say(f"  {told * 10}% of {size}{_time_left(left)}")
+                data = coming.popleft().result()[0] if coming else b""
+                if (start := next(starts, None)) is not None:
+                    coming.append(pool.submit(_block, url, start))
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     if sha256 and not _has_checksum(part, sha256):
         part.unlink()
-        raise OSError(f"{target.name} is not the expected file; run setup again")
+        raise OSError(f"{target.name} is not the expected file. Please start setup again")
     part.replace(target)
+
+
+def _unfinished(target: Path) -> Path:
+    return target.with_name(target.name + ".part")
 
 
 def _has_checksum(file: Path, sha256: str) -> bool:
     with file.open("rb") as content:
         return hashlib.file_digest(content, "sha256").hexdigest() == sha256
+
+
+def _block(url: str, start: int) -> tuple[bytes, int]:
+    """Up to BLOCK bytes of a file from `start`, and the size of the whole file."""
+    request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{start + BLOCK - 1}"})
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, context=_certificates(), timeout=60) as response:
+                if response.status != 206:
+                    raise OSError("the server sends only whole files")
+                data = response.read()
+                total = int(response.headers["Content-Range"].rpartition("/")[2])
+            if len(data) == min(BLOCK, total - start):
+                return data, total
+        except HTTPError as error:
+            if error.code < 500 and error.code != 429:
+                raise  # the server understood and says no, so asking again does not help
+        except (OSError, http.client.HTTPException):
+            pass
+        if attempt < ATTEMPTS:
+            time.sleep(2**attempt)
+    raise OSError(
+        f"{urlsplit(url).hostname} could not be reached. Check the internet connection and start"
+        " setup again. Finished parts are kept"
+    )
+
+
+@cache
+def _certificates() -> ssl.SSLContext:
+    return ssl.create_default_context(cafile=certifi.where())
+
+
+def _time_left(seconds: float) -> str:
+    if seconds < 1:
+        return ""
+    minutes = round(seconds / 60)
+    return f", about {minutes} min left" if minutes else ", less than a minute left"

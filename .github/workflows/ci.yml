@@ -38,6 +38,43 @@ jobs:
       - name: Read the sample firm with the real command
         run: k-ethical index sample/firm
 
+  windows-download:
+    name: Windows download
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: scripts/windows-packages.txt
+      - name: The tests pass with exactly the packages in the download
+        run: |
+          python -m pip install --require-hashes --no-deps -r scripts/windows-packages.txt
+          python -m pip install --no-deps -e .
+          python -m pip check
+          python -m pip install pytest reportlab
+          python -m pytest -q
+      - run: python scripts/make_windows_zip.py dist
+      - name: It starts without Python on the path, in a folder with a space and a foreign letter
+        run: |
+          Expand-Archive (Get-Item dist/*.zip) "$env:RUNNER_TEMP/Bär test"
+          $folder = Get-Item "$env:RUNNER_TEMP/Bär test/*"
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $env:K_ETHICAL_HOME = "$env:RUNNER_TEMP/data"
+          & "$folder\k-ethical.cmd" index "$folder\invented firm"
+          if ($LASTEXITCODE) { exit 1 }
+          & "$folder\app\python.exe" -c "import docx, fastembed, onnxruntime, pyarrow.parquet, tokenizers"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/*.zip
+          archive: false
+          retention-days: 14
+
   checks:
     name: Style, files and dependencies
     runs-on: ubuntu-latest
