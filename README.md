@@ -1,6 +1,6 @@
 # k-ethical
 
-Private search and citation checking for Indian law firms. It runs on one computer in the office, and after setup it
+Private search and citation checking for law firms. It runs on one computer in the office, and after setup it
 needs no internet.
 
 - **My files.** Ask a question about your case files. You get the exact passages, with the file and page.
