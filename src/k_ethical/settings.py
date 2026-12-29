@@ -6,6 +6,10 @@ from pathlib import Path
 # Read by libraries at import time, so this module is imported before them.
 os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 os.environ.setdefault("DO_NOT_TRACK", "1")
+# ONNX Runtime runs the search model, and reports its use to Microsoft unless this is set. It is always
+# set here, because nothing may leave the office, whatever another package or this computer prefers.
+# The Windows version ignores it, so search.py also switches the reports off itself.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from k_ethical import settings
 
-INSTALL_LLAMA = "winget install llama.cpp" if os.name == "nt" else "brew install llama.cpp"
+INSTALL_LLAMA = "k-ethical setup" if os.name == "nt" else "brew install llama.cpp"
 
 
 def main() -> int:
@@ -49,14 +49,13 @@ def _setup(options: argparse.Namespace) -> int:
 
 
 def _index(options: argparse.Namespace) -> int:
-    from k_ethical.search import load_embedder
     from k_ethical.store import Store, cloud_service
 
     if service := cloud_service(options.folder):
         print(
             f"Warning: {service} seems to copy this folder to the cloud. These files leave the office."
         )
-    embedders = load_embedder()
+    embedders = _search_model()
     with Store(settings.firm_db()) as store:
         report = store.index_folder(options.folder, embedders[0] if embedders else None)
         matters = store.matters()
@@ -67,8 +66,6 @@ def _index(options: argparse.Namespace) -> int:
         print("\nNot fully read, so not fully searchable:")
         for document, problem in report.problems:
             print(f"  {document}: {problem}")
-    if not embedders:
-        print("\nSearch by words only: the search model is missing. Run: k-ethical setup")
     return 0
 
 
@@ -110,7 +107,6 @@ def _chat(options: argparse.Namespace) -> int:
 def _start(options: argparse.Namespace):
     """The search model and the AI model, or None for each one that is missing."""
     from k_ethical import install, llm
-    from k_ethical.search import load_embedder
 
     # Closing the window must also end the AI model. A normal exit does that; being killed does not.
     for name in ("SIGTERM", "SIGHUP", "SIGBREAK"):
@@ -122,6 +118,8 @@ def _start(options: argparse.Namespace):
         file = settings.models_dir() / install.LANGUAGE_MODEL.name
         if not program:
             print(f"AI answers are off: llama.cpp is missing. Run: {INSTALL_LLAMA}")
+        elif problem := install.missing_runtime():
+            print(f"AI answers are off: {problem}")
         elif not file.exists():
             print("AI answers are off: the language model is missing. Run: k-ethical setup")
         else:
@@ -130,10 +128,19 @@ def _start(options: argparse.Namespace):
                 model = llm.start(program, file)
             except llm.ModelError as error:
                 print(f"AI answers are off: {error}.")
+    return _search_model(), model
+
+
+def _search_model():
+    """The search model, or None after saying why search is by words only."""
+    from k_ethical import install
+    from k_ethical.search import load_embedder
+
     embedders = load_embedder()
     if not embedders:
-        print("Search by words only: the search model is missing. Run: k-ethical setup")
-    return embedders, model
+        reason = install.missing_runtime() or "the search model is missing. Run: k-ethical setup"
+        print(f"Search by words only: {reason}")
+    return embedders
 
 
 if __name__ == "__main__":

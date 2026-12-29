@@ -43,6 +43,11 @@ def talk(tmp_path):
 PICKS_FIRST, PICKS_NONE = {"relevant": [1]}, {"relevant": []}
 
 
+def test_the_first_words_say_how_far_to_trust_it(talk):
+    assert talk().startswith("This is an early version.")
+    assert "legal advice" in talk().splitlines()[1]
+
+
 def test_nothing_is_read_without_a_yes(talk, firm):
     printed = talk(str(firm), "n")
     assert "2 matters, 4 files" in printed
@@ -151,6 +156,15 @@ def test_mistakes_do_not_end_the_chat(talk, firm):
     assert "the draft could not be opened" in printed
     assert "That did not work: the Supreme Court data is missing" in printed
     assert "/unread" in printed
+
+
+@pytest.mark.parametrize(
+    "file", [r"C:\cases\my draft.docx", r'"D:\a b\draft.docx"', r"\\server\cases\draft.docx"]
+)
+def test_a_file_that_is_dragged_in_is_not_a_question(talk, firm, file):
+    model = FakeModel(PICKS_FIRST)
+    assert "put /check before it" in talk(str(firm), "y", file, "1", model=model)
+    assert model.prompts == []
 
 
 def test_check_and_cases(talk, firm, tmp_path):

@@ -1,0 +1,4 @@
+# Git for Windows changes the line endings of files that look like text. It took the sample PDFs for text
+# and damaged them.
+*.pdf binary
+*.docx binary

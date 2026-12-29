@@ -21,6 +21,9 @@ from k_ethical.search import QueryEmbedder, search
 from k_ethical.show import plain
 from k_ethical.store import Embedder, Passage, Store, cloud_service, survey
 
+NOTICE = """This is an early version. It was tested on invented files and public judgments, not on real client files.
+Check every answer in the file itself. Nothing here is legal advice.
+"""
 HELP = """Type a question about your files, or one of these:
   /matter          choose another matter
   /cases WORDS     search Supreme Court judgments from 2024 onwards
@@ -32,6 +35,9 @@ HELP = """Type a question about your files, or one of these:
   /help            show this list
   /quit            stop"""
 LONGEST_QUESTION = 2000
+_FILE = re.compile(
+    r"""["']?([a-z]:[\\/]|\\\\)""", re.I
+)  # how Windows writes a file that is dragged in
 CASES_SHOWN = 5
 
 
@@ -95,6 +101,7 @@ class Chat:
     # --- the folder ---
 
     def _start(self) -> None:
+        self.write(NOTICE)
         root = self.store.root()
         if root and root.is_dir():
             self.write(f"Folder: {plain(str(root))}. Looking for changes...")
@@ -189,6 +196,11 @@ class Chat:
     def _question(self, question: str) -> None:
         if len(question) > LONGEST_QUESTION:
             self.write("That is too long for a question. To check a draft, use /check FILE.")
+            return
+        if _FILE.match(question):
+            self.write(
+                "That is a file, not a question. To check it as a draft, put /check before it."
+            )
             return
         if not self._settle_matter(question):
             return

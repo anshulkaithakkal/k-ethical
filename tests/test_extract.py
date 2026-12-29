@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import docx
+import pytest
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from reportlab.pdfgen.canvas import Canvas
@@ -21,6 +24,24 @@ def test_pdf_keeps_page_numbers_and_reports_empty_pages(tmp_path):
     assert [s.locator for s in result.sections] == ["page 1", "page 3"]
     assert "third page" in result.sections[1].text
     assert result.problems == ["page 2 has no readable text (scanned or blank)"]
+
+
+def test_small_damage_to_a_pdf_puts_no_remarks_on_the_screen(tmp_path, caplog):
+    file = tmp_path / "a.pdf"
+    make_pdf(file, ["The first page of the deed"])
+    file.write_bytes(file.read_bytes().replace(b"\n", b"\r\n"))  # as Git for Windows once did
+    assert "first page" in extract(file).sections[0].text
+    assert caplog.records == []
+
+
+SAMPLES = sorted((Path(__file__).parent.parent / "sample").rglob("*.pdf"))
+
+
+@pytest.mark.parametrize("file", SAMPLES, ids=lambda file: file.name)
+def test_the_sample_files_arrive_undamaged(file):
+    raw = file.read_bytes()
+    table = int(raw.rpartition(b"startxref")[2].split()[0])  # where the file says its index starts
+    assert raw[table:].startswith(b"xref")
 
 
 def test_docx_reads_tables_and_tracked_insertions_but_not_deletions(tmp_path):

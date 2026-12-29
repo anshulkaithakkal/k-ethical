@@ -95,6 +95,11 @@ def _by_meaning(store: Store, vector: np.ndarray, matters: Sequence[int] | None)
 
 @lru_cache(maxsize=1)
 def _model(download: bool):
+    import onnxruntime
+
+    # It runs the search model and reports its use. On Windows only this call switches that off, on
+    # other systems the setting in settings.py does.
+    onnxruntime.disable_telemetry_events()
     from fastembed import TextEmbedding
     from loguru import logger
 
