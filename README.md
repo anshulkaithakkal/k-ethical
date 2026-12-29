@@ -5,6 +5,7 @@ needs no internet.
 
 - **My files.** Ask a question about your case files. You get the exact passages, with the file and page.
 - **Check a draft.** Each Supreme Court citation and quote in a draft is compared with the public law reports.
+  Quotes can only be checked for judgments from 2024 onwards.
 - **Case law.** Search Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
 **This is an early version (0.2).** It was tested on an invented firm and on public judgments, never on real client files. In
@@ -15,8 +16,9 @@ half a minute on the processor alone. Try it with copies of closed matters, and 
 
 ### Windows
 
-You need Windows 11, 8 GB of memory and about 5 GB of free disk space. You do not need Python, a graphics card or an
-administrator. Use a folder that OneDrive or another service does not sync.
+You need Windows 11 and about 5 GB of free disk space. You do not need Python or an administrator, and the app does not need a
+graphics card. It was tested only on a Windows PC with 16 GB of memory, where it used up to 3.8 GB. 8 GB may be enough if other
+programs are closed. Use a folder that OneDrive or another service does not sync.
 
 1. Download `k-ethical-0.2.0-windows.zip` from [release 0.2.0](https://github.com/anshulkaithakkal/k-ethical/releases/tag/v0.2.0).
 2. Right-click the file, choose **Properties**, tick **Unblock**, and press OK. Without this, Windows may warn about a file
@@ -26,8 +28,8 @@ administrator. Use a folder that OneDrive or another service does not sync.
 
 ### Mac, or from the source code
 
-You need Python 3.11 to 3.14, about 5 GB of free disk space and 8 GB of memory. Python 3.15 does not work yet, and on an
-Intel Mac or macOS 13 use 3.11. A graphics card is not needed. The AI runs in
+You need Python 3.11 to 3.14, about 5 GB of free disk space, and 8 GB of memory on a Mac. For Windows, see above. Python 3.15
+does not work yet, and on an Intel Mac or macOS 13 use 3.11. A graphics card is not needed. The AI runs in
 [llama.cpp](https://github.com/ggml-org/llama.cpp), which setup installs on Windows if it is not there yet. In step 4, use the
 number of your Python version.
 
@@ -51,7 +53,8 @@ k-ethical
 ```
 
 It asks which folder it may read, shows how many files are there, and reads nothing until you agree. Each subfolder is
-one matter. To try it with the invented firm, use the `sample/firm` folder. Then type a question:
+one matter. To try it with the invented firm, press Enter in the Windows download, or use the `sample/firm` folder of the source code. Then
+type a question:
 
 ```
 > When does the lease end?
@@ -71,6 +74,8 @@ I am not certain. These words in your files may answer it:
 Does this answer your question? (y/n)
 ```
 
+- Start with a folder that holds a copy of one matter as its only subfolder. Reading shows no progress yet: 347 pages of plain
+  text took 44 seconds, and PDF files can take longer.
 - It looks in one matter at a time, and always shows which.
 - **It can say no.** Without words in your files that answer the question, it should give no answer. `/close` shows the closest
   passages, marked as not an answer.
@@ -101,7 +106,8 @@ Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
 
 ## What leaves the office
 
-Nothing, once setup is done. The AI model, the index and your files stay on this computer. The AI runs as a separate
+Once setup is done, the app sends nothing about your files or questions. One exception on Windows, which has nothing to do with
+their content, is explained below. The AI model, the index and your files stay on this computer. The AI runs as a separate
 program that only this computer can reach, with a password that changes every time. `k-ethical setup` downloads public
 judgments and models, and sends nothing about you.
 
