@@ -56,6 +56,15 @@ def test_nothing_is_read_without_a_yes(talk, firm):
     assert len(talk.store.matters()) == 3  # with the loose file
 
 
+def test_enter_opens_the_invented_firm_of_the_windows_download(talk, firm, monkeypatch):
+    assert "invented firm" not in talk("", "")
+    monkeypatch.setenv("K_ETHICAL_SAMPLE", str(firm))
+    printed = talk("", "y")
+    assert "press Enter to try an invented firm" in printed
+    assert "2 matters, 4 files" in printed
+    assert "invented firm" not in talk("/folder", "")  # not once the user has a folder
+
+
 def test_the_whole_account_is_refused(talk):
     for folder in ("~", Path.home().anchor):
         assert "whole computer account" in talk(folder, "y")

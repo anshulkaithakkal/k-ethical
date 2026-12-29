@@ -3,12 +3,13 @@
 import argparse
 import os
 import signal
+import subprocess
 import sys
 from pathlib import Path
 
 from k_ethical import settings
 
-INSTALL_LLAMA = "k-ethical setup" if os.name == "nt" else "brew install llama.cpp"
+GET_LLAMA = settings.GET_IT if os.name == "nt" else "Run: brew install llama.cpp"
 
 
 def main() -> int:
@@ -36,6 +37,9 @@ def main() -> int:
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print("\nStopped.", file=sys.stderr)
+        return 1
 
 
 def _setup(options: argparse.Namespace) -> int:
@@ -43,7 +47,7 @@ def _setup(options: argparse.Namespace) -> int:
 
     install.setup(with_ai=not options.no_ai)
     if not options.no_ai and not llm.find_server(settings.home()):
-        print(f"\nOne more step for AI answers: run  {INSTALL_LLAMA}")
+        print(f"\nOne more step for AI answers. {GET_LLAMA}")
     print("\nDone. From here on the app needs no internet.")
     return 0
 
@@ -77,7 +81,7 @@ def _check(options: argparse.Namespace) -> int:
     from k_ethical.store import Store
 
     if not settings.cases_db().exists():
-        raise OSError("the Supreme Court data is missing. Run: k-ethical setup")
+        raise OSError(f"the Supreme Court data is missing. {settings.GET_IT}")
     draft = extract(options.draft)
     for problem in draft.problems:
         print(f"Warning: {options.draft.name} {problem}")
@@ -98,10 +102,37 @@ def _chat(options: argparse.Namespace) -> int:
     with contextlib.suppress(ImportError):  # not on Windows, whose console does this itself
         import readline  # noqa: F401  arrow keys and earlier questions; nothing is saved
 
+    _offer_download(with_ai=not options.no_ai)
     embedders, model = _start(options)
     with Store(settings.firm_db()) as store:
         Chat(store, embedders, model).run()
     return 0
+
+
+def _offer_download(with_ai: bool) -> None:
+    """Offer to download what is missing, so that the first start needs no commands."""
+    from k_ethical import install
+    from k_ethical.chat import yes
+
+    parts = install.missing(with_ai)
+    if not parts or install.missing_runtime():  # without the runtime, setup would stop as well
+        return
+    *others, last = parts
+    print(
+        f"k-ethical still needs {', '.join(others)}{' and ' if others else ''}{last}."
+        f" That is one download of {max(0.1, sum(parts.values())):.1f} GB,\nfrom GitHub, Hugging Face"
+        " and Amazon's open data service. It sends nothing about you or your files."
+    )
+    try:
+        agreed = yes("Download it now?", input)
+    except EOFError:
+        return
+    if agreed:
+        # In a process of its own, because this one has switched off downloads of models.
+        command = [sys.executable, "-m", "k_ethical.cli", "setup", *["--no-ai"] * (not with_ai)]
+        environment = {k: v for k, v in os.environ.items() if k != "HF_HUB_OFFLINE"}
+        subprocess.run(command, env=environment, check=False)
+        print()
 
 
 def _start(options: argparse.Namespace):
@@ -117,11 +148,11 @@ def _start(options: argparse.Namespace):
         program = llm.find_server(settings.home())
         file = settings.models_dir() / install.LANGUAGE_MODEL.name
         if not program:
-            print(f"AI answers are off: llama.cpp is missing. Run: {INSTALL_LLAMA}")
+            print(f"AI answers are off: llama.cpp is missing. {GET_LLAMA}")
         elif problem := install.missing_runtime():
             print(f"AI answers are off: {problem}")
         elif not file.exists():
-            print("AI answers are off: the language model is missing. Run: k-ethical setup")
+            print(f"AI answers are off: the language model is missing. {settings.GET_IT}")
         else:
             print("Starting the local AI model...")
             try:
@@ -138,7 +169,7 @@ def _search_model():
 
     embedders = load_embedder()
     if not embedders:
-        reason = install.missing_runtime() or "the search model is missing. Run: k-ethical setup"
+        reason = install.missing_runtime() or f"the search model is missing. {settings.GET_IT}"
         print(f"Search by words only: {reason}")
     return embedders
 

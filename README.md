@@ -144,6 +144,7 @@ ruff check . && pytest
 python scripts/evaluate.py            # about ten minutes
 python scripts/evaluate_citations.py
 python scripts/evaluate_draft.py
+python scripts/make_windows_zip.py dist   # the Windows download, about a minute
 ```
 
 Judgments: [Indian Supreme Court Judgments](https://registry.opendata.aws/indian-supreme-court-judgments/), CC-BY-4.0. Language model:
