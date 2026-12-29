@@ -17,10 +17,11 @@ _TOKEN = re.compile(
     r"|\d+(?:[.,]\d+)*"
     r"|[.,;:?!%()/&$\u20b9]"
 )
-_NOTE = r"(?:sic|emphasis(?:\s+(?:is|was))?\s+(?:supplied|added|ours|mine|in\s+original))"
-_ELLIPSIS = re.compile(
-    rf"\.\s?\.\s?\.[\s.]*|\u2026|\*\s?\*[\s*]*|\[[^\]]*\]|\(\s*{_NOTE}\s*[.:]?\s*\)", re.I
+_NOTE = re.compile(
+    r"\(\s*(?:sic|emphasis(?:\s+(?:is|was))?\s+(?:supplied|added|ours|mine|in\s+original))\s*[.:]?\s*\)",
+    re.I,
 )
+_ELLIPSIS = re.compile(r"\.\s?\.\s?\.[\s.]*|\u2026|\*\s?\*[\s*]*|\[[^\]]*\]")
 # Leaving out one of these words can turn a sentence into its opposite.
 _TURNING_WORDS = frozenset(
     "not no nor never neither none cannot without unless except but however only if provided subject"
@@ -37,9 +38,17 @@ class Tokens:
     ends: list[int]
 
 
+def _without_notes(text: str) -> str:
+    """Spaces instead of "(sic)" and "(emphasis supplied)", so that every place stays the same.
+
+    Unlike "...", such a note leaves nothing out.
+    """
+    return _NOTE.sub(lambda note: " " * len(note.group()), text)
+
+
 def tokens(text: str) -> Tokens:
     words, starts, ends = [], [], []
-    for match in _TOKEN.finditer(text):
+    for match in _TOKEN.finditer(_without_notes(text)):
         word = unicodedata.normalize("NFKC", match.group()).casefold()
         words.append(re.sub(rf"['\u2019{_HYPHEN}\s]", "", word))
         starts.append(match.start())
@@ -50,7 +59,7 @@ def tokens(text: str) -> Tokens:
 def parts(quote: str) -> list[list[str]]:
     """The stretches of a quote that must appear word for word: "..." and [changes] divide them."""
     found = []
-    for piece in _ELLIPSIS.split(quote):
+    for piece in _ELLIPSIS.split(_without_notes(quote)):
         words = tokens(piece).words
         while words and not words[-1][0].isalnum():  # closing punctuation is often the writer's
             words.pop()

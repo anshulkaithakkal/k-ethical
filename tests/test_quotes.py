@@ -53,6 +53,17 @@ def test_only_whole_notes_in_round_brackets_are_ignored():
     assert find("delay alone (the classic mark of guilt) does not defeat the claim", TEXT) is None
 
 
+@pytest.mark.parametrize("note", ["(sic)", "( Sic. )", "(emphasis supplied)"])
+def test_no_word_may_be_missing_beside_a_note(note):
+    text = f"The witness said that he {note} never saw the deed."
+    match = find("said that he never saw the deed", text)
+    assert text[match.start : match.end] == f"said that he {note} never saw the deed"
+    assert find(f"said that he {note} never saw the deed", text)
+    assert find(f"said that he {note} saw the deed", text) is None
+    assert find(f"said that {note} never saw the deed", text) is None
+    assert find(f"said that he {note} saw the deed", text.replace(note, "")) is None
+
+
 def test_begin_skips_the_headnote():
     assert find("The appeal is allowed.", TEXT, begin=10) is None
 

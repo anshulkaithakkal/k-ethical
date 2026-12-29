@@ -7,7 +7,9 @@ needs no internet.
 - **Check a draft.** Each Supreme Court citation and quote in a draft is compared with the public law reports.
 - **Case law.** Search Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
-This is an early version (0.1). It was tested on an invented firm, never on real client files.
+**This is an early version (0.1).** It was tested on an invented firm and on public judgments, never on real client files. In
+long files it missed about one answer in three, about one in four passages that it offered was wrong, and an answer took about
+half a minute on the processor alone. Try it with copies of closed matters, and check every answer.
 
 ## Install
 
@@ -57,7 +59,7 @@ Does this answer your question? (y/n)
 ```
 
 - It looks in one matter at a time, and always shows which.
-- **It does not guess.** Without words in your files that answer the question, it gives no answer. `/close` shows the closest
+- **It can say no.** Without words in your files that answer the question, it should give no answer. `/close` shows the closest
   passages, marked as not an answer.
 - **You confirm what it finds.** It shows the exact words that it relies on. The AI is sometimes wrong here, so read them.
 - It understands follow-ups such as "and the rent?", and asks "Do you mean ...?" before it searches. If a question is not
@@ -80,8 +82,8 @@ Without the chat: `k-ethical index FOLDER` and `k-ethical check draft.docx`.
 - A quote whose "..." leaves out a word such as "not", or that changes words in [brackets], is never shown as found. The
   words that were left out are shown.
 - A quote that stands only in the headnote is a mismatch, because editors wrote the headnote and not the court.
-- Case names and numbers are checked against 38,439 reported Supreme Court cases since 1950. Quotes can be checked for the
-  1,966 of them that we hold in full, 2024 onwards.
+- Case names and numbers are checked against 38,732 reported Supreme Court cases since 1950. Quotes can be checked for the
+  2,259 of them that we hold in full, 2024 onwards. These numbers are from 29 December 2026. Setup fetches the newest data.
 - SCC, AIR and other private report numbers cannot be looked up. Those cases are matched by party names and year.
 
 ## What leaves the office
@@ -104,21 +106,43 @@ Three things are up to you:
 
 ## How far to trust it
 
-| Measured | Result |
+Measured on 29 December 2026, unless it says otherwise:
+
+| Questions, answered by the processor alone | Short files | Long judgments |
+|---|---|---|
+| **No answer in the files, but it still offered a passage** | **3 of 25** | **3 of 20** |
+| Answer in the files, and it found the right passage | 10 of 10 | 14 of 20 |
+| Answer in the files, but it offered only other passages | 0 of 10 | 2 of 20 |
+| **When it offered a passage, it was the wrong one** | **3 of 13** | **5 of 19** |
+| Middle waiting time (our goal is 10 seconds) | 10.5 seconds | 26.8 seconds |
+| Longest waiting time | 22 seconds | 47 seconds |
+
+| Citations and quotes | Result |
 |---|---|
-| Sentences from real judgments, recognised as true quotes | 882 of 882 |
-| The same sentences with one word removed or "not" added, wrongly accepted | 0 of 882 |
+| Sentences from real judgments, recognised as true quotes | 6,664 of 6,665 |
+| The same sentences with one word removed or "not" added, wrongly accepted | 0 of 6,665 |
 | Planted citations in a test draft, given the right result | 20 of 20 |
-| **New questions with no answer in the files, where it still offered a passage** | **3 of 25** |
-| New questions with an answer, where it found the right passage | 10 of 10 |
-| New follow-up questions, where it found the right passage | 9 of 10 |
-| The questions used to build the checks: wrongly offered / found | 0 of 20 / 20 of 20 |
-| Middle waiting time for an answer, on an Apple M1 with 8 GB | 6.5 seconds |
 
 **It can still offer words that do not answer the question.** For example, it offered the date on a notice for the question
 when the client received it. That is why it asks you to confirm.
 
-The invented firm has 12 short files, and the same person wrote the files and the questions. Expect lower scores on real files.
+**In long files it misses about one answer in three.** So "no answer" does not mean that there is none. `/close` shows the
+closest passages.
+
+- Short files are the invented firm: 12 files, written together with the questions. Expect lower scores on real files.
+- Long judgments are 15 public Supreme Court judgments in three matters, as plain text and not as PDF. The 40 questions were
+  written before the AI was tested on them, and nothing was changed afterwards to do better.
+- None of the questions come from a lawyer.
+- These are few questions. With 3 wrong of 20, the true rate can be anywhere from 3 to 38 in 100.
+- The PC has a six-core AMD Ryzen 5 5600G and 16 GB of memory. It also has a graphics card, which the app did not use.
+- On an Apple M1 with 8 GB, where llama.cpp normally uses the built-in graphics, the middle waiting time on short files was
+  6.5 seconds (27 December 2026). Long judgments were not tried there.
+- The questions used to build the checks are not in the table: 0 of 20 wrongly offered, and 20 of 20 found.
+- Of 10 new follow-up questions, it found the right passage for 9.
+- The quote test shows that the exact comparison works. It does not show how the check does on real drafts, with typing errors
+  or changed numbers.
+- The one true quote that was not recognised has [brackets] in the judgment itself. The app asks you to check it.
+
 Details are in [results](results), and `scripts/` has the programs that measure them.
 
 **The AI only picks passages and rewrites follow-up questions. It never writes an answer.** We tried short AI summaries and took them out: one said the opposite of
@@ -141,7 +165,7 @@ the passage that it summarised.
 ```
 pip install -e ".[dev]"
 ruff check . && pytest
-python scripts/evaluate.py            # about ten minutes
+python scripts/evaluate.py my-pc      # about half an hour without a graphics card
 python scripts/evaluate_citations.py
 python scripts/evaluate_draft.py
 python scripts/make_windows_zip.py dist   # the Windows download, about a minute

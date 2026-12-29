@@ -4,8 +4,8 @@ PRACTICE and HELD_OUT are about the invented sample firm. PRACTICE was used whil
 written. HELD_OUT was written before them and first used when they were finished, so its score is the
 fairer one.
 
-LONG is about the public judgments in scripts/long_files.py. It was written and committed before any
-model had seen it, and nothing was changed to do better on it. The answers are plain facts, because
+LONG is about the public judgments in scripts/long_files.py. It was written and committed before the
+app's model was tested on it, and nothing was changed to do better on it. The answers are plain facts, because
 only for those can code tell whether the right passage was found.
 """
 
