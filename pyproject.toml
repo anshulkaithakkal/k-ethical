@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "k-ethical"
 version = "0.2.0"
-description = "Private, office-only search and citation checking for Indian law firms"
+description = "Private, office-only search and citation checking for law firms"
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE", "LICENSE-EXCEPTION.md"]
