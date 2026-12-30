@@ -184,7 +184,7 @@ the passage that it summarised.
 [GNU AGPL, version 3](LICENSE), with [one extra permission](LICENSE-EXCEPTION.md) for the Microsoft files in the Windows
 download. You may use, change and pass on the app. If you pass on a changed version, or let others use one over a network, you
 must give them its source code under the same licence. The programs inside the download have their own licences, listed in its
-`packages.txt`.
+`packages.txt`. For the Microsoft files, you agree to [these terms](MICROSOFT-FILES.md) by using the download.
 
 ## Development
 

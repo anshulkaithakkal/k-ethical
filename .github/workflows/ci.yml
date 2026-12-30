@@ -90,7 +90,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Only expected files are in the repository
         run: |
-          expected='^(\.github/workflows/[^/]+\.yml|\.github/pull_request_template\.md|\.git(ignore|attributes)|LICENSE|LICENSE-EXCEPTION\.md|(README|CHANGELOG)\.md|pyproject\.toml|(src|tests|scripts|results|sample)/.+)$'
+          expected='^(\.github/workflows/[^/]+\.yml|\.github/pull_request_template\.md|\.git(ignore|attributes)|LICENSE|(LICENSE-EXCEPTION|MICROSOFT-FILES|README|CHANGELOG)\.md|pyproject\.toml|(src|tests|scripts|results|sample)/.+)$'
           private='\.(db|gguf|env|key|pem|swp)$|/\.[^/]+$'
           unexpected=$( (git ls-files | grep -vE "$expected"; git ls-files | grep -E "$private") | sort -u || true)
           if [ -n "$unexpected" ]; then
