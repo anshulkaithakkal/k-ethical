@@ -11,6 +11,8 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import measured
+
 from k_ethical import settings
 from k_ethical.cases import Cases
 from k_ethical.citations import _find_quote
@@ -63,6 +65,7 @@ def main() -> None:
             wrongly_found += found
     keys = ("true", "true_found", "altered", "altered_accepted", "altered_left_to_a_person")
     result = {**coverage, **{k: total[k] for k in keys}}
+    result["code"] = measured.fingerprint("citations")
     result["altered_quotes_accepted"] = wrongly_found
     out = Path(__file__).parent.parent / "results" / "citations.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

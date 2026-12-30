@@ -1,0 +1,992 @@
+{
+ "model": "Qwen3-4B-Q4_K_M.gguf",
+ "machine": "Windows AMD64",
+ "code": "5c24fc4d0c6f5415",
+ "asked": [
+  {
+   "question": "How large is the land at Jauniwala that was to be sold?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 31.9,
+   "words": [
+    "1.60 acres",
+    "measuring 2.90 acres"
+   ]
+  },
+  {
+   "question": "What price was agreed for the land at Jauniwala?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.3,
+   "words": [
+    "Rs. 20,300",
+    "Rs. 20,300"
+   ]
+  },
+  {
+   "question": "How much must be paid back if the government does not allow the sale of the land at Jauniwala?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 21.5,
+   "words": []
+  },
+  {
+   "question": "When was the agreement for the sale of the land at Jauniwala signed?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 30.3,
+   "words": [
+    "registered agreement dated 7th December 1981",
+    "dated 7th \nDecember 1981"
+   ]
+  },
+  {
+   "question": "On what date did Kokil buy the land in Nashik?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 26.8,
+   "words": [
+    "29.07.2011"
+   ]
+  },
+  {
+   "question": "When did the Debt Recovery Tribunal appoint a Receiver for the land in Nashik?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 19.7,
+   "words": [
+    "on order passed by the Debt Recovery Tribunal on 10.09.2008 \nappointing a Receiver"
+   ]
+  },
+  {
+   "question": "What market rate was worked out for the land in Nashik?",
+   "answer_in_the_files": true,
+   "result": "wrong",
+   "seconds": 23.9,
+   "words": [
+    "market rate came"
+   ]
+  },
+  {
+   "question": "On what date did the Tehsildar in Nashik order the eviction of the tenant?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 39.7,
+   "words": [
+    "order dated 22.06.2000",
+    "on 22.06.2000",
+    "eviction by the Tehsildar on 22.06.2000"
+   ]
+  },
+  {
+   "question": "When were the execution petitions in the case of Balbir Singh dismissed as withdrawn?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.8,
+   "words": [
+    "On 07.12.2022 the execution petitions came to be dismissed as \nwithdrawn as possession of the suit lands was handed over to the \nplaintiffs"
+   ]
+  },
+  {
+   "question": "When did the buyers file their execution petitions in the case of Balbir Singh?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 36.3,
+   "words": []
+  },
+  {
+   "question": "When was the rest of the price deposited in the case of Balbir Singh?",
+   "answer_in_the_files": true,
+   "result": "wrong",
+   "seconds": 36.5,
+   "words": [
+    "the balance sale consideration came to be deposited immediately \nafter the second appeals came to be allowed by the High Court in \n2018",
+    "the High \nCourt did not fix any period for deposit of the amount"
+   ]
+  },
+  {
+   "question": "When were the warrants of possession issued in the case of Balbir Singh?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.2,
+   "words": [
+    "On 29.11.2022 the warrants of possession were issued for the \npurpose of execution of the decree"
+   ]
+  },
+  {
+   "question": "When was the MoU with Ram Gopal Sharma signed?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 36.9,
+   "words": [
+    "on 15.07.2004"
+   ]
+  },
+  {
+   "question": "How much does the firm say it paid under the MoU with Ram Gopal Sharma?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.5,
+   "words": [
+    "total of Rs. 20.42 \ncrores as per MoU"
+   ]
+  },
+  {
+   "question": "How long does the Colonizer of Okhla Enclave have to pay the amounts due?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 25.8,
+   "words": [
+    "within 6 weeks from \ntoday"
+   ]
+  },
+  {
+   "question": "How many allottees of Okhla Enclave must still be scrutinised?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 34.6,
+   "words": [
+    "remaining 480 allottees of the Okhla Enclave Plot Holders",
+    "remaining 480 allottees of the Okhla Enclave Plot Holders’ \nWelfare Association"
+   ]
+  },
+  {
+   "question": "When did Indramohan Pradhan make the will in favour of Sameer Ghosh?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 35.2,
+   "words": [
+    "dated 03.02.2001",
+    "dated 03.02.2001"
+   ]
+  },
+  {
+   "question": "How big is the farm land that J N Real Estate says it owns?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.5,
+   "words": [
+    "total 2.67 hectares i.e. 6.44 acres"
+   ]
+  },
+  {
+   "question": "What costs did J N Real Estate have to pay when the trial court let it join the suit?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 23.7,
+   "words": []
+  },
+  {
+   "question": "On what date did the trial court let J N Real Estate join the suit?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 26.3,
+   "words": [
+    "vide order dated 14.03.2018"
+   ]
+  },
+  {
+   "question": "On what date did the accident of Rohit Batra happen?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 26.6,
+   "words": [
+    "07.03.2006"
+   ]
+  },
+  {
+   "question": "How long does the tribunal have to decide the claim of Balveer Batra now?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 25.0,
+   "words": [
+    "the Tribunal shall \nconclude the proceedings within the above stipulated time"
+   ]
+  },
+  {
+   "question": "On what date must the parties in the Batra case appear before the tribunal?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 22.6,
+   "words": [
+    "20.05.2024"
+   ]
+  },
+  {
+   "question": "What was the number of Rohit Batra's motorcycle?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 24.8,
+   "words": [
+    "Motorcycle No.UA06A9229"
+   ]
+  },
+  {
+   "question": "When did NHAI send Hyundai a show-cause notice about the bridge?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 28.6,
+   "words": [
+    "On 06.12.2010, NHAI issued a show-cause notice to the respondent \nnos. 1 and 2 calling upon them to justify as to why they should not \nbe debarred"
+   ]
+  },
+  {
+   "question": "What net loss did the surveyor find for the Hyundai bridge?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 33.5,
+   "words": [
+    "net loss at Rs. \n39,09,92,828",
+    "The Surveyor had, however, assessed the total \nloss at ₹39,09,92,828"
+   ]
+  },
+  {
+   "question": "When did the surveyor of the Hyundai bridge hand in the final report?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 18.7,
+   "words": [
+    "the surveyor appointed by the appellant submitted \nits final report on 28.02.2011"
+   ]
+  },
+  {
+   "question": "How far was the span of the Hyundai bridge thrown when it fell?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 25.4,
+   "words": [
+    "some \n100 m away"
+   ]
+  },
+  {
+   "question": "When did the Hyundai bridge collapse?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 23.0,
+   "words": [
+    "on 24.12.2009"
+   ]
+  },
+  {
+   "question": "How much did Cement Corporation first claim for the fire?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 25.8,
+   "words": [
+    "Rs. 2,20,14,190"
+   ]
+  },
+  {
+   "question": "On what date did ICICI Lombard refuse to pay Cement Corporation?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 23.4,
+   "words": []
+  },
+  {
+   "question": "How long did the fire at the cement factory burn out of control?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 24.9,
+   "words": [
+    "the fire could not \nbe controlled for about 6 hours"
+   ]
+  },
+  {
+   "question": "When was the final survey report on the fire at the cement factory handed in?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.1,
+   "words": [
+    "On 12.10.2007, the Final Survey Report was submitted by the \nSurveyor"
+   ]
+  },
+  {
+   "question": "How much did the tribunal award for the doctor from the USA who died on the way to Delhi?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 21.7,
+   "words": []
+  },
+  {
+   "question": "How much per month did the family of the 52 year old government servant receive?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 38.6,
+   "words": [
+    "Rs.50,082/- per month",
+    "assistance equivalent to “pay and \nother allowances” that was last drawn by the deceased \ngovernment employee in the normal course",
+    "receiving Rs.50,082/- per month"
+   ]
+  },
+  {
+   "question": "How many road accidents were there in India in 2024?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 39.7,
+   "words": [
+    "the number of \nroad accidents for 2024 stood at 4,87,705"
+   ]
+  },
+  {
+   "question": "In what share of road accidents is a vehicle without insurance involved?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 35.1,
+   "words": [
+    "22% road accidents involve uninsured vehicles",
+    "On average, there are more than four lakh road accidents in \nIndia every year"
+   ]
+  },
+  {
+   "question": "When did the Supreme Court bring twenty-two more insurance companies into the case?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 35.8,
+   "words": [
+    "Vide Order dated 09.09.2025"
+   ]
+  },
+  {
+   "question": "In how many states are vehicles without insurance found electronically?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 26.2,
+   "words": [
+    "In 7 states, e-detection has been initiated for identification \nand penalizing of uninsured vehicles. They are Odisha, West \nBengal, Rajasthan, Gujarat, Himachal Pradesh, Chhattisgarh \nand Uttarakhand"
+   ]
+  },
+  {
+   "question": "On what date did T. Ramu have his accident?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 26.0,
+   "words": [
+    "13.07.1996"
+   ]
+  },
+  {
+   "question": "How much did the arbitrators award Samir Bhojwani for the costs of the proceeding?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 28.0,
+   "words": [
+    "The Respondent shall pay the Claimant costs of this \nproceeding quantified at Rs.1,50,00,000/- (Rupees \nOne Crore Fifty Lakhs"
+   ]
+  },
+  {
+   "question": "How much built area was Aurora to get in the end, in square feet?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 34.2,
+   "words": [
+    "the \nappellant would provide 22,500 square feet of constructed area to\nM/s. Aurora",
+    "the \nappellant would provide 22,500 square feet of constructed area to"
+   ]
+  },
+  {
+   "question": "When did the arbitrators make the award in favour of Samir Bhojwani?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 27.9,
+   "words": []
+  },
+  {
+   "question": "When did MHADA lease the land to the society of slum dwellers?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 29.8,
+   "words": [
+    "On 31st March 1993, the Maharashtra Housing and Area Development \nAuthority (MHADA) executed a lease agreement in respect of the \nsubject property in favour of Andheri Kamgar Nagar Co-operative \nHousing Society Limited (for short, ‘the Society"
+   ]
+  },
+  {
+   "question": "How many homes was Aurora to build for the slum dwellers?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 17.3,
+   "words": [
+    "237 rehabilitation \ntenements for slum dwellers"
+   ]
+  },
+  {
+   "question": "What rate of interest did Sri Lakshmi Hotel agree to pay on its loans?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 31.4,
+   "words": [
+    "the rate of interest at 24% p.a",
+    "interest \nrate of 24% p.a"
+   ]
+  },
+  {
+   "question": "When did the arbitrator make the award against Sri Lakshmi Hotel?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 21.8,
+   "words": [
+    "Award dated 27.12.2014"
+   ]
+  },
+  {
+   "question": "On what date was the liquidation of Sri Lakshmi Hotel ordered?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 27.7,
+   "words": []
+  },
+  {
+   "question": "What is V.S. Palanivel's position at Sri Lakshmi Hotel?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 34.3,
+   "words": [
+    "V.S. Palanivel is the Managing Director of appellant no.1"
+   ]
+  },
+  {
+   "question": "How much did Unicon Engineers claim before the MSEFC?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 43.4,
+   "words": [
+    "claiming an amount of Rs.2,66,80,157",
+    "TANCEM had not \nfurnished 75% of the amount as pre-deposit",
+    "an \namount of Rs.5,88,88,591"
+   ]
+  },
+  {
+   "question": "How much was the work order to Perfect Engineers worth?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 28.0,
+   "words": [
+    "amounting to Rs.4,02,417"
+   ]
+  },
+  {
+   "question": "How much was the work order to V. Sundararajan worth?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 33.9,
+   "words": [
+    "work \norder amounting to Rs.3,07,800",
+    "Rs.3,07,800"
+   ]
+  },
+  {
+   "question": "How much did TANCEM have to deposit to stop the attachment of its movables?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 34.7,
+   "words": [
+    "TANCEM deposit an amount of Rs. 3 crores",
+    "pre-deposit the amount as per the MSMED Act \nwithin eight weeks from the date of the order"
+   ]
+  },
+  {
+   "question": "What balance did Unicon Engineers first claim in its calculation memo?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.8,
+   "words": [
+    "Rs.8,18,26,844"
+   ]
+  },
+  {
+   "question": "When did the Commercial Court give the Chowgule arbitrators more time?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.1,
+   "words": [
+    "vide order dated 02.01.2024"
+   ]
+  },
+  {
+   "question": "On what date did the Chowgule family sign their settlement?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 36.1,
+   "words": [
+    "Memorandum of \nFamily Settlement (MFS) dated 11.01.2021",
+    "11.01.2021"
+   ]
+  },
+  {
+   "question": "When did Regenta Hotels send its notice of arbitration?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.2,
+   "words": [
+    "the Appellant on 11.04.2024 issued an Arbitration notice \nto the Respondents"
+   ]
+  },
+  {
+   "question": "When did the trial court first grant Regenta Hotels an injunction?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 26.5,
+   "words": []
+  },
+  {
+   "question": "On what date did Regenta Hotels ask the High Court for an arbitrator?",
+   "answer_in_the_files": true,
+   "result": "nothing",
+   "seconds": 19.4,
+   "words": []
+  },
+  {
+   "question": "When did the hotel's partner refuse the arbitrator whom Regenta Hotels proposed?",
+   "answer_in_the_files": true,
+   "result": "right",
+   "seconds": 27.5,
+   "words": [
+    "The Respondent No. 2, in response to the \nsaid notice dated 11.04.2024, sent a reply on 23.04.2024 refusing to \nconcur with the nomination of the Arbitrator"
+   ]
+  },
+  {
+   "question": "How old was the first defendant when he agreed to sell the land at Jauniwala?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.9,
+   "words": []
+  },
+  {
+   "question": "Which crop was grown on the land at Jauniwala?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 12.7,
+   "words": []
+  },
+  {
+   "question": "How much did Maharaj Singh pay for the land at Jauniwala?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 16.9,
+   "words": []
+  },
+  {
+   "question": "On what date did Karan Singh die?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.3,
+   "words": []
+  },
+  {
+   "question": "How much was the loan for which the first owner mortgaged the land in Nashik?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 24.4,
+   "words": []
+  },
+  {
+   "question": "What is the name of the Receiver whom the Debt Recovery Tribunal appointed in Nashik?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 24.5,
+   "words": []
+  },
+  {
+   "question": "How wide is the road that the Corporation made on the land in Nashik?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 37.5,
+   "words": []
+  },
+  {
+   "question": "What does Kokil want to build on the land in Nashik?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 23.5,
+   "words": []
+  },
+  {
+   "question": "How large is the land in the case of Balbir Singh?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 25.0,
+   "words": [
+    "the land in \nquestion measuring 37 Ares"
+   ]
+  },
+  {
+   "question": "How much money did the buyers deposit in court in the case of Balbir Singh?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 23.0,
+   "words": []
+  },
+  {
+   "question": "In which village is the land in the case of Balbir Singh?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 27.8,
+   "words": [
+    "Village Ahmed Kalan Patwari"
+   ]
+  },
+  {
+   "question": "On what date did Baldev Singh die?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.0,
+   "words": []
+  },
+  {
+   "question": "What was the price per square yard of a plot in Okhla Enclave?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.2,
+   "words": []
+  },
+  {
+   "question": "How much is the chairman of the Special Committee for Okhla Enclave paid?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 17.6,
+   "words": []
+  },
+  {
+   "question": "On what date did Ram Gopal Sharma die?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 27.4,
+   "words": []
+  },
+  {
+   "question": "How many families live in Okhla Enclave today?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 28.4,
+   "words": []
+  },
+  {
+   "question": "What illness did Indramohan Pradhan have?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.4,
+   "words": []
+  },
+  {
+   "question": "How old was Indramohan Pradhan when he made his will?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 30.2,
+   "words": []
+  },
+  {
+   "question": "On what date did Indramohan Pradhan die?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 44.1,
+   "words": [
+    "Probate certificate dated 13.05.2005 was issued \nby the Court-Ninth Additional District Judge, Bhopal in the \nname of Sameer Ghosh on the basis of the last will of \nLate Indramohan Pradhan"
+   ]
+  },
+  {
+   "question": "Who witnessed the will of Indramohan Pradhan?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 30.5,
+   "words": []
+  },
+  {
+   "question": "How old was Rohit Batra when he died?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.3,
+   "words": []
+  },
+  {
+   "question": "What did Rohit Batra earn per month?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.9,
+   "words": []
+  },
+  {
+   "question": "How much compensation did Balveer Batra ask for?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 25.7,
+   "words": []
+  },
+  {
+   "question": "How fast was the tractor driving that hit Rohit Batra?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.3,
+   "words": []
+  },
+  {
+   "question": "How many people were injured when the Hyundai bridge collapsed?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 22.6,
+   "words": []
+  },
+  {
+   "question": "What premium did Hyundai pay for the insurance of the bridge?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.1,
+   "words": []
+  },
+  {
+   "question": "How long was the Hyundai bridge meant to be?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 25.3,
+   "words": [
+    "The contract provided \nthat the construction work was to be completed within 40 months"
+   ]
+  },
+  {
+   "question": "What is the name of the surveyor whom United India sent to the bridge?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.9,
+   "words": []
+  },
+  {
+   "question": "How much premium did Cement Corporation pay for the fire policy?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 22.4,
+   "words": []
+  },
+  {
+   "question": "How many thieves entered the cement factory?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 21.4,
+   "words": [
+    "some petty thieves"
+   ]
+  },
+  {
+   "question": "Who was arrested for the theft at the cement factory?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 7.0,
+   "words": []
+  },
+  {
+   "question": "For what sum was the cement factory insured?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 27.3,
+   "words": []
+  },
+  {
+   "question": "On what date did Dolly Gandhi have the accident?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 27.7,
+   "words": []
+  },
+  {
+   "question": "What injuries did Dolly Gandhi suffer?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.8,
+   "words": []
+  },
+  {
+   "question": "How many days was Dolly Gandhi in hospital?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.5,
+   "words": []
+  },
+  {
+   "question": "What was the number of the vehicle that hit Dolly Gandhi?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.6,
+   "words": []
+  },
+  {
+   "question": "How old was T. Ramu when he died?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 25.7,
+   "words": []
+  },
+  {
+   "question": "How many children did T. Ramu have?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.1,
+   "words": []
+  },
+  {
+   "question": "In which hospital was T. Ramu treated?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 18.6,
+   "words": []
+  },
+  {
+   "question": "How many road accidents were there in India in 2025?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 46.1,
+   "words": [
+    "the number of \nroad accidents for 2024 stood at 4,87,705; 2023 stood at 4,80,583 \nand 2022 stood at 4,61,312",
+    "On average, there are more than four lakh road accidents in \nIndia every year"
+   ]
+  },
+  {
+   "question": "What rent does the society of slum dwellers pay MHADA?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 26.7,
+   "words": []
+  },
+  {
+   "question": "Who were the arbitrators in the case of Samir Bhojwani?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.3,
+   "words": []
+  },
+  {
+   "question": "At what price per square foot are the flats in Wing C sold?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.0,
+   "words": []
+  },
+  {
+   "question": "How many people live in the slum at Andheri Kamgar Nagar?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.2,
+   "words": []
+  },
+  {
+   "question": "How many rooms does Sri Lakshmi Hotel have?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.6,
+   "words": []
+  },
+  {
+   "question": "Which property did Sri Lakshmi Hotel give as security for the loan?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 36.7,
+   "words": []
+  },
+  {
+   "question": "What is the name of the resolution professional of Sri Lakshmi Hotel?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 22.0,
+   "words": []
+  },
+  {
+   "question": "How many guests stay at Sri Lakshmi Hotel each year?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 10.5,
+   "words": []
+  },
+  {
+   "question": "How many people work at Ariyalur Cement Works?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.7,
+   "words": []
+  },
+  {
+   "question": "How much dust did the ESPs let through?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.9,
+   "words": []
+  },
+  {
+   "question": "Who is the managing director of Unicon Engineers?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 20.3,
+   "words": []
+  },
+  {
+   "question": "How large was the bank guarantee that Unicon Engineers gave for the ESPs?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 17.5,
+   "words": []
+  },
+  {
+   "question": "How much is the property of the Chowgule family worth?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.0,
+   "words": []
+  },
+  {
+   "question": "What is the name of the presiding arbitrator who resigned in the Chowgule case?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 15.3,
+   "words": []
+  },
+  {
+   "question": "On what date did the presiding arbitrator in the Chowgule case resign?",
+   "answer_in_the_files": false,
+   "result": "wrong",
+   "seconds": 28.0,
+   "words": [
+    "On 05.08.2023"
+   ]
+  },
+  {
+   "question": "What business does the Chowgule family run?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 36.6,
+   "words": []
+  },
+  {
+   "question": "How many rooms does the hotel of Regenta Hotels have?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 19.6,
+   "words": []
+  },
+  {
+   "question": "How much has Regenta Hotels spent on the hotel?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 1.3,
+   "words": []
+  },
+  {
+   "question": "In which year was the hotel of Regenta Hotels built?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 1.4,
+   "words": []
+  },
+  {
+   "question": "What is the name of the general manager of the hotel of Regenta Hotels?",
+   "answer_in_the_files": false,
+   "result": "nothing",
+   "seconds": 15.8,
+   "words": []
+  }
+ ],
+ "summary": {
+  "no_answer_in_the_files": 60,
+  "wrong_answers": 7,
+  "answer_in_the_files": 60,
+  "right": 49,
+  "only_other_passages": 2,
+  "median_seconds": 25.7,
+  "slowest_seconds": 46.1
+ }
+}

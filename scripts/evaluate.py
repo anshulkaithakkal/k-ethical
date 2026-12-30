@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 import long_files
+import measured
 from questions import ANSWERABLE, FOLLOW_UPS, UNANSWERABLE
 
 from k_ethical import install, llm, settings
@@ -93,6 +94,7 @@ def main() -> None:
         parser.exit(1, "Run `k-ethical setup` and install llama.cpp first.\n")
     model = llm.start(program, options.model)
     out = ROOT / "results" / f"answers-{options.name}.json"
+    code = measured.fingerprint("answers")
     # Sets can be measured one at a time: the results of the others stay in the file.
     result = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     result |= {
@@ -111,6 +113,7 @@ def main() -> None:
                 result[name] = measure(
                     name, lambda m, q, s=store, i=ids: ask(s, q, [i[m]], embedders[1], model), model
                 )
+            result[name]["code"] = code
             print(name, json.dumps(result[name], indent=1), flush=True)
             out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 

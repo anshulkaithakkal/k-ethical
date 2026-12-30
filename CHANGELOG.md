@@ -1,5 +1,12 @@
 # Changes
 
+## Not released yet
+
+- The README also has results for 120 new questions about 15 judgments that no earlier test had used: 7 of 60 wrongly
+  offered, and 49 of 60 found.
+- Correction: the app can use up to 4.2 GB of memory, not 3.8 GB. We saw this after 120 questions in a row.
+- The published results are now tied to the code that they were measured with. Tests fail if one changes without the other.
+
 ## 0.2.0 (2026-12-29)
 
 **An early version. Try it with the invented firm or with copies of closed matters, and check every answer yourself.**
