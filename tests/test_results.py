@@ -108,6 +108,14 @@ def test_the_readme_tells_the_measured_numbers():
         row("Longest waiting time", lambda r: f"{r['slowest_seconds']:.0f} seconds"),
     ):  # fmt: skip
         assert line in README
+    long, new = ANSWERS["long"], UNSEEN["summary"]
+    there, right, *wrong = (
+        long[key] + new[key]
+        for key in ("answer_in_the_files", "right", "wrong_answers", "only_other_passages")
+    )
+    text = " ".join(README.split())
+    assert f"In long files it missed {there - right} of {there} answers." in text
+    assert f"In {sum(wrong)} of the {sum(wrong) + right} cases where it offered something" in text
     practice, follow = ANSWERS["practice"], ANSWERS["held_out"]["follow_ups"]
     assert (
         f"not in the table: {practice['wrong_answers']} of {practice['no_answer_in_the_files']} wrongly"
@@ -160,4 +168,6 @@ def test_other_changes_and_line_endings_do_not_count(copy):
         file.write_bytes(text.replace(b"\n", b"\r\n"))
     with (copy / "src/k_ethical/chat.py").open("a") as changed:
         changed.write("# changed\n")
+    for name in (".DS_Store", "~$notice.docx"):  # made by a Mac, and by Word while a file is open
+        (copy / "sample/firm" / name).touch()
     assert before == {kind: measured.fingerprint(kind) for kind in measured.SCRIPTS}

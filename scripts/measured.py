@@ -33,7 +33,9 @@ def files(kind: str) -> list[Path]:
             found.add(file)
             waiting += _imported(file)
     if kind == "answers":
-        found |= {file for file in (ROOT / "sample" / "firm").rglob("*") if file.is_file()}
+        firm = (ROOT / "sample" / "firm").rglob("*")
+        # Not .DS_Store, and not the lock file of a document that is open in Word.
+        found |= {file for file in firm if file.is_file() and not file.name.startswith((".", "~$"))}
     return sorted(found, key=_name)
 
 

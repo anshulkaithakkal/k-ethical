@@ -9,7 +9,7 @@ needs no internet.
 - **Case law.** Search Indian Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
 **This is an early version (0.2).** It was tested on an invented firm and on public judgments, never on real client files. In
-long files it missed about one answer in three, about one in four passages that it offered was wrong, and an answer took about
+long files it missed 17 of 80 answers. In 14 of the 77 cases where it offered something, it was wrong. An answer took about
 half a minute on the processor alone. Try it with copies of closed matters, and check every answer.
 
 ## Install
@@ -152,7 +152,9 @@ closest passages.
 - Long judgments are 15 public Supreme Court judgments in three matters, as plain text and not as PDF. The 40 questions were
   written before the AI was tested on them, and nothing was changed afterwards to do better.
 - The new judgments are 15 others, in 3 matters. Their 120 questions were fixed before the app was asked, and each was
-  asked once.
+  asked once. Almost all of them ask for one date, sum or other number that stands in one file. Questions that need several
+  documents were not tested.
+- From now on, these 120 questions are a regular check. The next choice between two versions needs new ones.
 - None of the questions come from a lawyer.
 - These are still few questions. With 7 wrong of 60, the true rate can be anywhere from 5 to 23 in 100.
 - The PC has a six-core AMD Ryzen 5 5600G and 16 GB of memory. It also has a graphics card, which the app did not use.
