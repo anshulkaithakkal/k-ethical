@@ -18,6 +18,7 @@ SCRIPTS = {
     "answers": "evaluate.py",
     "citations": "evaluate_citations.py",
     "draft": "evaluate_draft.py",
+    "unseen": "evaluate_unseen.py",
 }
 
 
@@ -38,7 +39,7 @@ def files(kind: str) -> list[Path]:
 
 def fingerprint(kind: str) -> str:
     total = hashlib.sha256()
-    if kind == "answers":
+    if kind in ("answers", "unseen"):
         total.update(f"{install.LANGUAGE_MODEL.sha256} {install.LLAMA_WINDOWS.sha256}".encode())
     for file in files(kind):
         content = file.read_bytes()
