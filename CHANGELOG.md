@@ -10,6 +10,9 @@
 2. Right-click it again and choose **Extract All**.
 3. Open the folder inside the new folder and double-click `k-ethical`. Answer `y` to download what is missing (3.2 GB).
 
+The download contains files from Microsoft. By using it, you agree to the
+[terms for these files](https://github.com/anshulkaithakkal/k-ethical/blob/main/MICROSOFT-FILES.md).
+
 You need Windows 11 and about 5 GB of free disk space. For a Mac, and for more details, see the
 [README](https://github.com/anshulkaithakkal/k-ethical#install).
 

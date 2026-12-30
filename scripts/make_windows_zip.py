@@ -65,7 +65,7 @@ def main() -> None:
             for path in packages.glob(pattern):
                 shutil.rmtree(path) if path.is_dir() else path.unlink()
         shutil.copytree(ROOT / "sample" / "firm", folder / "invented firm")
-        for file in ("LICENSE", "LICENSE-EXCEPTION.md"):
+        for file in ("LICENSE", "LICENSE-EXCEPTION.md", "MICROSOFT-FILES.md"):
             shutil.copy(ROOT / file, folder)
         (folder / "k-ethical.cmd").write_text(START, encoding="ascii", newline="\r\n")
         (folder / "packages.txt").write_text(licences(packages), encoding="utf-8")
