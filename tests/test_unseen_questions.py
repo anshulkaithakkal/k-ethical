@@ -9,13 +9,15 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+import evaluate_unseen
 import long_files
 import questions
 from unseen_questions import ANSWERABLE, MATTERS, UNANSWERABLE
 
+from k_ethical.answer import Answer
 from k_ethical.cases import Cases
 from k_ethical.extract import Section, split
-from k_ethical.store import Store
+from k_ethical.store import Passage, Store
 
 # Read before the tests get a data folder of their own. Only `k-ethical setup` downloads the judgments.
 HOME = Path(os.environ.get("K_ETHICAL_HOME") or Path.home() / ".k-ethical")
@@ -69,3 +71,14 @@ def test_no_missing_fact_stands_in_the_named_judgment(judgments):
     texts = {file: " ".join(text.split()) for file, text in judgments.items()}
     there = [q for _, q, file, fact in UNANSWERABLE if re.search(fact, texts[file], re.I)]
     assert there == []
+
+
+def test_a_dead_model_stops_the_measurement():
+    """Its plain search results must not count as answers, least of all in a test that runs only once."""
+    passage = Passage(1, "m", "m/a.txt", "page 1", "Rs. 5")
+    with pytest.raises(SystemExit, match="did not answer"):
+        evaluate_unseen.one(lambda m, q: Answer([passage], note="It broke."), "m", "?", "a", "Rs.")
+    given = evaluate_unseen.one(
+        lambda m, q: Answer([passage], words=["Rs. 5"], used_ai=True), "m", "?", "a.txt", "Rs. 5"
+    )
+    assert given["result"] == "right"

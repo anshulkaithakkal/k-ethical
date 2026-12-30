@@ -22,8 +22,8 @@ PUBLISHED = "answers-ryzen-5600g"
 OLDER = {"answers-m1": "27 December 2026"}
 
 # These may go down, never up. A change that needs a higher number here is not an improvement.
-MOST_WRONG = {"practice": 0, "held_out": 3, "long": 3}
-MOST_OTHER_PASSAGES = {"practice": 0, "held_out": 0, "long": 2}
+MOST_WRONG = {"practice": 0, "held_out": 3, "long": 3, "unseen": 7}
+MOST_OTHER_PASSAGES = {"practice": 0, "held_out": 0, "long": 2, "unseen": 2}
 
 
 def read(name: str) -> dict:
@@ -31,6 +31,7 @@ def read(name: str) -> dict:
 
 
 ANSWERS = read(PUBLISHED)
+UNSEEN = read("unseen-ryzen-5600g")
 
 
 @pytest.mark.parametrize("name", ["practice", "held_out", "long"])
@@ -38,8 +39,14 @@ def test_answers_were_measured_with_this_code(name):
     assert ANSWERS[name]["code"] == measured.fingerprint("answers"), AGAIN_ANSWERS
 
 
+def test_the_new_judgments_were_measured_with_this_code():
+    assert UNSEEN["code"] == measured.fingerprint("unseen"), AGAIN.format(
+        "evaluate_unseen.py ryzen-5600g"
+    )
+
+
 def test_answers_were_measured_with_the_model_that_setup_installs():
-    assert ANSWERS["model"] == install.LANGUAGE_MODEL.name
+    assert ANSWERS["model"] == UNSEEN["model"] == install.LANGUAGE_MODEL.name
 
 
 @pytest.mark.parametrize("name", ["citations", "draft"])
@@ -57,10 +64,25 @@ def test_every_older_result_says_when_it_was_measured():
         assert f"({day})" in README
 
 
-@pytest.mark.parametrize("name", ["practice", "held_out", "long"])
+@pytest.mark.parametrize("name", ["practice", "held_out", "long", "unseen"])
 def test_wrong_answers_did_not_go_up(name):
-    assert ANSWERS[name]["wrong_answers"] <= MOST_WRONG[name]
-    assert ANSWERS[name]["only_other_passages"] <= MOST_OTHER_PASSAGES[name]
+    result = UNSEEN["summary"] if name == "unseen" else ANSWERS[name]
+    assert result["wrong_answers"] <= MOST_WRONG[name]
+    assert result["only_other_passages"] <= MOST_OTHER_PASSAGES[name]
+
+
+def test_the_summary_counts_what_was_asked():
+    asked = UNSEEN["asked"]
+    assert len({one["question"] for one in asked}) == len(asked) == 120
+    for there, result, name in (
+        (True, "right", "right"),
+        (True, "wrong", "only_other_passages"),
+        (False, "wrong", "wrong_answers"),
+    ):
+        counted = [
+            one for one in asked if (one["answer_in_the_files"], one["result"]) == (there, result)
+        ]
+        assert len(counted) == UNSEEN["summary"][name]
 
 
 def test_no_altered_quote_or_planted_citation_passes():
@@ -70,7 +92,8 @@ def test_no_altered_quote_or_planted_citation_passes():
 
 def test_the_readme_tells_the_measured_numbers():
     def row(start: str, tell) -> str:
-        return f"{start} | " + " | ".join(tell(ANSWERS[name]) for name in ("held_out", "long"))
+        results = (ANSWERS["held_out"], ANSWERS["long"], UNSEEN["summary"])
+        return f"{start} | " + " | ".join(tell(result) for result in results) + " |"
 
     def wrong_of_offered(r: dict) -> str:
         wrong = r["wrong_answers"] + r["only_other_passages"]

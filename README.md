@@ -17,7 +17,7 @@ half a minute on the processor alone. Try it with copies of closed matters, and 
 ### Windows
 
 You need Windows 11 and about 5 GB of free disk space. You do not need Python or an administrator, and the app does not need a
-graphics card. It was tested only on a Windows PC with 16 GB of memory, where it used up to 3.8 GB. 8 GB may be enough if other
+graphics card. It was tested only on a Windows PC with 16 GB of memory, where it used up to 4.2 GB. 8 GB may be enough if other
 programs are closed. Use a folder that OneDrive or another service does not sync.
 
 1. Download `k-ethical-0.2.0-windows.zip` from [release 0.2.0](https://github.com/anshulkaithakkal/k-ethical/releases/tag/v0.2.0).
@@ -127,14 +127,14 @@ Three things are up to you:
 
 Measured on 29 and 30 December 2026, unless it says otherwise:
 
-| Questions, answered by the processor alone | Short files | Long judgments |
-|---|---|---|
-| **No answer in the files, but it still offered a passage** | **3 of 25** | **3 of 20** |
-| Answer in the files, and it found the right passage | 10 of 10 | 14 of 20 |
-| Answer in the files, but it offered only other passages | 0 of 10 | 2 of 20 |
-| **When it offered a passage, it was the wrong one** | **3 of 13** | **5 of 19** |
-| Middle waiting time (our goal is 10 seconds) | 9.8 seconds | 25.5 seconds |
-| Longest waiting time | 21 seconds | 44 seconds |
+| Questions, answered by the processor alone | Short files | Long judgments | 15 new judgments |
+|---|---|---|---|
+| **No answer in the files, but it still offered a passage** | **3 of 25** | **3 of 20** | **7 of 60** |
+| Answer in the files, and it found the right passage | 10 of 10 | 14 of 20 | 49 of 60 |
+| Answer in the files, but it offered only other passages | 0 of 10 | 2 of 20 | 2 of 60 |
+| **When it offered a passage, it was the wrong one** | **3 of 13** | **5 of 19** | **9 of 58** |
+| Middle waiting time (our goal is 10 seconds) | 9.8 seconds | 25.5 seconds | 25.7 seconds |
+| Longest waiting time | 21 seconds | 44 seconds | 46 seconds |
 
 | Citations and quotes | Result |
 |---|---|
@@ -145,14 +145,16 @@ Measured on 29 and 30 December 2026, unless it says otherwise:
 **It can still offer words that do not answer the question.** For example, it offered the date on a notice for the question
 when the client received it. That is why it asks you to confirm.
 
-**In long files it misses about one answer in three.** So "no answer" does not mean that there is none. `/close` shows the
+**In long files it misses about one answer in five.** So "no answer" does not mean that there is none. `/close` shows the
 closest passages.
 
 - Short files are the invented firm: 12 files, written together with the questions. Expect lower scores on real files.
 - Long judgments are 15 public Supreme Court judgments in three matters, as plain text and not as PDF. The 40 questions were
   written before the AI was tested on them, and nothing was changed afterwards to do better.
+- The new judgments are 15 others, in 3 matters. Their 120 questions were fixed before the app was asked, and each was
+  asked once.
 - None of the questions come from a lawyer.
-- These are few questions. With 3 wrong of 20, the true rate can be anywhere from 3 to 38 in 100.
+- These are still few questions. With 7 wrong of 60, the true rate can be anywhere from 5 to 23 in 100.
 - The PC has a six-core AMD Ryzen 5 5600G and 16 GB of memory. It also has a graphics card, which the app did not use.
 - On an Apple M1 with 8 GB, where llama.cpp normally uses the built-in graphics, the middle waiting time on short files was
   6.5 seconds (27 December 2026). Long judgments were not tried there.

@@ -38,11 +38,18 @@ def write(folder: Path) -> None:
                 (folder / matter / f"{name}.txt").write_text(text, encoding="utf-8")
 
 
+def stop_without_the_ai(answer) -> None:
+    """Without the model the app shows plain search results. They must never count as answers."""
+    if answer.passages and not answer.used_ai:
+        raise SystemExit(f"Stopped, because the AI did not answer. {answer.note}")
+
+
 def one(put, matter: str, question: str, file: str, words: str | None) -> dict:
     """Ask one question. `words` is None if the files do not answer it."""
     began = time.monotonic()
     answer = put(matter, question)
     seconds = round(time.monotonic() - began, 1)
+    stop_without_the_ai(answer)
     offered = [f"{p.document}, {p.locator}" for p in answer.passages]
     if not offered:
         result = "nothing"
@@ -84,6 +91,28 @@ def measure(put, done: list[dict], save) -> list[dict]:
     return done
 
 
+def run(out: Path, about: dict, embedders, answer) -> None:
+    """Ask everything with `answer(store, question, matters)`. Goes on where it stopped, if `about` is the same."""
+    result = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    if any(result.get(key) != value for key, value in about.items()):
+        result = dict(about)
+
+    def save(asked: list[dict]) -> None:
+        result["asked"] = asked
+        part = out.with_suffix(".part")  # an interruption must not leave half a file
+        part.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        part.replace(out)
+
+    with tempfile.TemporaryDirectory() as folder, Store(":memory:") as store:
+        write(Path(folder))
+        store.index_folder(Path(folder), embedders[0])
+        ids = {name: matter for matter, name, _ in store.matters()}
+        asked = measure(lambda m, q: answer(store, q, [ids[m]]), result.get("asked", []), save)
+    result["summary"] = summary(asked)
+    save(asked)
+    print(json.dumps(result["summary"], indent=1))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("name", help="which computer this is, for the name of the result file")
@@ -92,32 +121,18 @@ def main() -> None:
     path = settings.models_dir() / install.LANGUAGE_MODEL.name
     if not (program and embedders and path.exists()):
         parser.exit(1, "Run `k-ethical setup` and install llama.cpp first.\n")
-    out = ROOT / "results" / f"unseen-{options.name}.json"
-    code = measured.fingerprint("unseen")
-    result = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
-    if result.get("code") != code:
-        result = {}
-    result |= {
+    about = {
         "model": path.name,
         "machine": f"{platform.system()} {platform.machine()}",
-        "code": code,
+        "code": measured.fingerprint("unseen"),
     }
-
-    def save(asked: list[dict]) -> None:
-        result["asked"] = asked
-        out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-
     model = llm.start(program, path)
-    with tempfile.TemporaryDirectory() as folder, Store(":memory:") as store:
-        write(Path(folder))
-        store.index_folder(Path(folder), embedders[0])
-        ids = {name: matter for matter, name, _ in store.matters()}
-        asked = measure(
-            lambda m, q: ask(store, q, [ids[m]], embedders[1], model), result.get("asked", []), save
-        )
-    result["summary"] = summary(asked)
-    save(asked)
-    print(json.dumps(result["summary"], indent=1))
+    run(
+        ROOT / "results" / f"unseen-{options.name}.json",
+        about,
+        embedders,
+        lambda store, question, matters: ask(store, question, matters, embedders[1], model),
+    )
 
 
 if __name__ == "__main__":
