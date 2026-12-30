@@ -4,9 +4,9 @@ Private search and citation checking for law firms. It runs on one computer in t
 needs no internet.
 
 - **My files.** Ask a question about your case files. You get the exact passages, with the file and page.
-- **Check a draft.** Each Supreme Court citation and quote in a draft is compared with the public law reports.
+- **Check a draft.** Each Indian Supreme Court citation and quote in a draft is compared with the public law reports.
   Quotes can only be checked for judgments from 2024 onwards.
-- **Case law.** Search Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
+- **Case law.** Search Indian Supreme Court judgments from 2024 onwards. This is plain search, without the AI.
 
 **This is an early version (0.2).** It was tested on an invented firm and on public judgments, never on real client files. In
 long files it missed about one answer in three, about one in four passages that it offered was wrong, and an answer took about
