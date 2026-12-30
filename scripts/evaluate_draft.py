@@ -10,6 +10,7 @@ import re
 import tempfile
 from pathlib import Path
 
+import measured
 from docx import Document
 
 from k_ethical import settings
@@ -129,6 +130,7 @@ def main() -> None:
         got = findings[number].result.value if number < len(findings) else "nothing reported"
         rows.append({"planted": what, "right": right.value, "got": got, "text": paragraph})
     result = {
+        "code": measured.fingerprint("draft"),
         "planted": len(planted),
         "findings": len(findings),
         "right": sum(row["right"] == row["got"] for row in rows),

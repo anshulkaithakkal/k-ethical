@@ -125,7 +125,7 @@ Three things are up to you:
 
 ## How far to trust it
 
-Measured on 29 December 2026, unless it says otherwise:
+Measured on 29 and 30 December 2026, unless it says otherwise:
 
 | Questions, answered by the processor alone | Short files | Long judgments |
 |---|---|---|
@@ -133,8 +133,8 @@ Measured on 29 December 2026, unless it says otherwise:
 | Answer in the files, and it found the right passage | 10 of 10 | 14 of 20 |
 | Answer in the files, but it offered only other passages | 0 of 10 | 2 of 20 |
 | **When it offered a passage, it was the wrong one** | **3 of 13** | **5 of 19** |
-| Middle waiting time (our goal is 10 seconds) | 10.5 seconds | 26.8 seconds |
-| Longest waiting time | 22 seconds | 47 seconds |
+| Middle waiting time (our goal is 10 seconds) | 9.8 seconds | 25.5 seconds |
+| Longest waiting time | 21 seconds | 44 seconds |
 
 | Citations and quotes | Result |
 |---|---|
